@@ -627,7 +627,8 @@ extern struct io_header
   int flag_metals;                     /*!< flags whether the file contains metallicity values for gas and star particles */
   unsigned int npartTotalHighWord[6];  /*!< High word of the total number of particles of each type */
   int  flag_entropy_instead_u;         /*!< flags that IC-file contains entropy instead of u */
-  char fill[60];	               /*!< fills to 256 Bytes */
+  unsigned int iter;                   /*!< gadget iteration number */
+  char fill[56];	               /*!< fills to 256 Bytes */
 }
  header;                               /*!< holds header for snapshot files */
 

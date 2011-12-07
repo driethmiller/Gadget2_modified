@@ -759,7 +759,7 @@ void write_file(char *fname, int writeTask, int lastTask)
   header.Omega0 = All.Omega0;
   header.OmegaLambda = All.OmegaLambda;
   header.HubbleParam = All.HubbleParam;
-
+  header.iter = All.NumCurrentTiStep;
 
   /* open file and write header */
 
