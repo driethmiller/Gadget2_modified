@@ -478,6 +478,7 @@ extern struct global_data_all_processes
 
   double OutputListTimes[MAXLEN_OUTPUTLIST];   /*!< table with desired output times */
   int OutputListLength;                        /*!< number of output times stored in the table of desired output times */
+  int AdiabaticSqueeze;                        /*!< deform the system with an adiabatic squeeze.  Riethmiller 12/2/11. */
 
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */

@@ -586,6 +586,10 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.MinGasTemp;
       id[nt++] = DOUBLE;
 
+      strcpy(tag[nt], "AdiabaticSqueeze");  /* Riethmiller 12/2/11 */
+      addr[nt] = &All.AdiabaticSqueeze;
+      id[nt++] = INT;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");

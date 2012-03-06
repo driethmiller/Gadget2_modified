@@ -57,6 +57,12 @@ void compute_accelerations(int mode)
   gravity_forcetest();
 #endif
 
+  if (All.AdiabaticSqueeze > 0) {  
+      /* If we've requested it in the parameter file, execute an adiabatic squeeze on the nbody 
+	 particles via the method from Widrow 2008 (ApJ 2008, 679:1232).  Riethmiller 12/2/11 */
+      squeeze();
+  }
+
   if(All.TotN_gas > 0)
     {
       if(ThisTask == 0)

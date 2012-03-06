@@ -195,3 +195,4 @@ void   write_header_attributes_in_hdf5(hid_t handle);
 void   write_file(char *fname, int readTask, int lastTask);
 void   write_pid_file(void);
 
+void   squeeze();  /* Riethmiller 12/2/11 */
