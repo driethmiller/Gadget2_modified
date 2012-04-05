@@ -103,6 +103,18 @@ typedef  long long  peanokey;    /*!< defines the variable type used for Peano-H
 #define FLOAT float
 #endif
 
+#ifdef MATCH_SNSPH_KERNEL
+#define  NUMDIMS 3                                      /*!< For 3D-normalized kernel */
+#define  KERNEL_COEFF_1  2.546479089470/8.0                /*!< Coefficients for SPH spline kernel an\
+							     d its derivative */
+#define  KERNEL_COEFF_2  15.278874536822/8.0
+#define  KERNEL_COEFF_3  45.836623610466/8.0
+#define  KERNEL_COEFF_4  30.557749073644/8.0
+#define  KERNEL_COEFF_5  5.092958178941/8.0
+#define  KERNEL_COEFF_6  (-15.278874536822)/8.0
+#define  NORM_COEFF      4.188790204786                 /*!< Coefficient for kernel normalization. No\
+							  te:  4.0/3 * PI = 4.188790204786 */
+#else
 
 #ifndef  TWODIMS
 #define  NUMDIMS 3                                      /*!< For 3D-normalized kernel */
@@ -123,7 +135,7 @@ typedef  long long  peanokey;    /*!< defines the variable type used for Peano-H
 #define  KERNEL_COEFF_6  (5.0/7*(-15.278874536822))
 #define  NORM_COEFF      M_PI                           /*!< Coefficient for kernel normalization. */
 #endif
-
+#endif
 
 
 extern int ThisTask;		/*!< the rank of the local processor */

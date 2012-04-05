@@ -63,6 +63,9 @@ OPT   +=  -DOUTPUTTIMESTEP
 #OPT   +=  -DADAPTIVE_GRAVSOFT_FORGAS
 #OPT   +=  -DSELECTIVE_NO_GRAVITY=2+4+8+16
 
+#--------------------------------------- Match the SNSPH Kernel
+OPT    +=  -DMATCH_SNSPH_KERNEL
+
 #--------------------------------------- Testing and Debugging options
 #OPT   +=  -DFORCETEST=0.1
 
