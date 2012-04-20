@@ -479,6 +479,7 @@ extern struct global_data_all_processes
 
   char InitCondFile[MAXLEN_FILENAME];          /*!< filename of initial conditions */
   char OutputDir[MAXLEN_FILENAME];             /*!< output directory of the code */
+    char CoolingFile[MAXLEN_FILENAME];         /* File containing cooling table */
   char SnapshotFileBase[MAXLEN_FILENAME];      /*!< basename to construct the names of snapshotf files */
   char EnergyFile[MAXLEN_FILENAME];            /*!< name of file with energy statistics */
   char CpuFile[MAXLEN_FILENAME];               /*!< name of file with cpu-time statistics */
@@ -491,6 +492,9 @@ extern struct global_data_all_processes
   double OutputListTimes[MAXLEN_OUTPUTLIST];   /*!< table with desired output times */
   int OutputListLength;                        /*!< number of output times stored in the table of desired output times */
   int AdiabaticSqueeze;                        /*!< deform the system with an adiabatic squeeze.  Riethmiller 12/2/11. */
+
+    int do_cooling;                            /* Evaluate and interpolate a cooling curve. */
+    int num_cooling_elems;                     /* Number of elements in the cooling table. */
 
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
@@ -563,7 +567,25 @@ extern struct sph_particle_data
  *DomainSphBuf;                 /*!< buffer for SPH particle data in domain decomposition */
 
 
+/* the following structure holds data from a Sutherland and Dopita cooling table, to be interpolated
+   in Gadget2 as a cooling mechanism. */
 
+extern struct cooltable
+{
+    float logT;
+    float ne;
+    float nH;
+    float nt;
+    float log_lambda_net;
+    float log_lambda_norm;
+    float logU;
+    float log_taucool;
+    float P12;
+    float rho24;
+    float Ci;
+    float mubar;
+}
+    *SD_cooltable;
 
 
 /*  Variables for Tree

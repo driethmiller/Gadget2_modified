@@ -334,6 +334,10 @@ void read_parameter_file(char *fname)
       addr[nt] = All.OutputDir;
       id[nt++] = STRING;
 
+      strcpy(tag[nt], "CoolingFile");
+      addr[nt] = All.CoolingFile;
+      id[nt++] = STRING;
+
       strcpy(tag[nt], "SnapshotFileBase");
       addr[nt] = All.SnapshotFileBase;
       id[nt++] = STRING;
@@ -589,6 +593,11 @@ void read_parameter_file(char *fname)
       strcpy(tag[nt], "AdiabaticSqueeze");  /* Riethmiller 12/2/11 */
       addr[nt] = &All.AdiabaticSqueeze;
       id[nt++] = INT;
+
+      strcpy(tag[nt], "do_cooling");  /* Riethmiller 4/19/12 */
+      addr[nt] = &All.do_cooling;
+      id[nt++] = INT;
+
 
       if((fd = fopen(fname, "r")))
 	{

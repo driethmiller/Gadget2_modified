@@ -164,6 +164,7 @@ void   pmpotential_periodic(void);
 
 double pow(double, double);  /* on some old DEC Alphas, the correct prototype for pow() is missing, even when math.h is included */
 
+void   read_CoolingTable(char *fname);
 void   read_file(char *fname, int readTask, int lastTask);
 void   read_header_attributes_in_hdf5(char *fname);
 void   read_ic(char *fname);

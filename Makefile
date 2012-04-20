@@ -234,7 +234,7 @@ OBJS   = main.o  run.o  predict.o begrun.o endrun.o global.o  \
 	 gravtree.o hydra.o  driftfac.o  \
 	 domain.o  allvars.o potential.o  \
          forcetree.o   peano.o gravtree_forcetest.o \
-	 pm_periodic.o pm_nonperiodic.o longrange.o squeeze.o
+	 pm_periodic.o pm_nonperiodic.o longrange.o squeeze.o cooling.o
 
 INCL   = allvars.h  proto.h  tags.h  Makefile
 

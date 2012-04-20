@@ -43,6 +43,8 @@ void init(void)
       endrun(0);
     }
 
+  if(All.do_cooling == 1) read_CoolingTable(All.CoolingFile);
+
   All.Time = All.TimeBegin;
   All.Ti_Current = 0;
 
