@@ -301,9 +301,9 @@ void advance_and_find_timesteps(void)
 	      if (All.do_cooling == 1 && P[i].Type ==0) apply_CoolingTable(i);
 	      
 	      if(SphP[i].DtEntropy * dt_entr > -0.5 * SphP[i].Entropy)
-		SphP[i].Entropy += SphP[i].DtEntropy * dt_entr;
-	      else
-		SphP[i].Entropy *= 0.5;
+		  SphP[i].Entropy += SphP[i].DtEntropy * dt_entr;
+	      else 
+		  SphP[i].Entropy *= 0.5;
 
 	      if(All.MinEgySpec)
 		{

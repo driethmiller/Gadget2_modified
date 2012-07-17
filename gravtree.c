@@ -363,8 +363,6 @@ void gravity_tree(void)
 #endif
 
 
-
-
   /* Now the force computation is finished */
 
   /*  gather some diagnostic information */
@@ -443,6 +441,7 @@ void gravity_tree(void)
   free(costtreelist);
   free(timecommlist);
   free(timetreelist);
+
 }
 
 

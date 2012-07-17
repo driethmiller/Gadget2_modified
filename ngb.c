@@ -408,6 +408,6 @@ void ngb_treebuild(void)
   force_treebuild(N_gas);
 
   if(ThisTask == 0)
-    printf("Ngb-Tree contruction finished \n");
+    printf("Ngb-Tree construction finished \n");
 }
 

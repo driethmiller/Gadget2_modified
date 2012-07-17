@@ -151,8 +151,8 @@ void init(void)
    */
 #ifndef ISOTHERM_EQS
   if(header.flag_entropy_instead_u == 0)
-    for(i = 0; i < N_gas; i++)
-      SphP[i].Entropy = GAMMA_MINUS1 * SphP[i].Entropy / pow(SphP[i].Density / a3, GAMMA_MINUS1);
+      for(i = 0; i < N_gas; i++)
+	  SphP[i].Entropy = GAMMA_MINUS1 * SphP[i].Entropy / pow(SphP[i].Density / a3, GAMMA_MINUS1);
 #endif
 }
 
@@ -199,30 +199,28 @@ void check_omega(void)
  */
 void setup_smoothinglengths(void)
 {
-  int i, no, p;
+    int i, no, p;
+    
+    if(RestartFlag == 0){
 
-  if(RestartFlag == 0)
-    {
-
-      for(i = 0; i < N_gas; i++)
-	{
-	  no = Father[i];
-
-	  while(10 * All.DesNumNgb * P[i].Mass > Nodes[no].u.d.mass)
-	    {
-	      p = Nodes[no].u.d.father;
-
-	      if(p < 0)
-		break;
-
-	      no = p;
+	for(i = 0; i < N_gas; i++){
+	    no = Father[i];
+	    
+	    while(10 * All.DesNumNgb * P[i].Mass > Nodes[no].u.d.mass){
+		p = Nodes[no].u.d.father;
+		
+		if(p < 0)
+		    break;
+		
+		no = p;
 	    }
 #ifndef TWODIMS
-	  SphP[i].Hsml =
-	    pow(3.0 / (4 * M_PI) * All.DesNumNgb * P[i].Mass / Nodes[no].u.d.mass, 1.0 / 3) * Nodes[no].len;
+	    SphP[i].Hsml =
+		pow(3.0 / (4 * M_PI) * All.DesNumNgb * P[i].Mass / Nodes[no].u.d.mass, 1.0 / 3) * Nodes[no].len;
+	    
 #else
-	  SphP[i].Hsml =
-	    pow(1.0 / (M_PI) * All.DesNumNgb * P[i].Mass / Nodes[no].u.d.mass, 1.0 / 2) * Nodes[no].len;
+	    SphP[i].Hsml =
+		pow(1.0 / (M_PI) * All.DesNumNgb * P[i].Mass / Nodes[no].u.d.mass, 1.0 / 2) * Nodes[no].len;
 #endif
 	}
     }

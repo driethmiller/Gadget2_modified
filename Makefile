@@ -43,7 +43,7 @@ OPT   +=  -DSYNCHRONIZATION
 #OPT   +=  -DHAVE_HDF5  
 OPT   +=  -DOUTPUTPOTENTIAL
 OPT   +=  -DOUTPUTACCELERATION
-#OPT   +=  -DOUTPUTCHANGEOFENTROPY
+OPT   +=  -DOUTPUTCHANGEOFENTROPY
 OPT   +=  -DOUTPUTTIMESTEP
 
 
@@ -56,7 +56,7 @@ OPT   +=  -DOUTPUTTIMESTEP
 #OPT   +=  -DLONG_Z=0.2
 #OPT   +=  -DTWODIMS
 #OPT   +=  -DSPH_BND_PARTICLES
-#OPT   +=  -DNOVISCOSITYLIMITER
+OPT   +=  -DNOVISCOSITYLIMITER
 #OPT   +=  -DCOMPUTE_POTENTIAL_ENERGY
 #OPT   +=  -DLONGIDS
 #OPT   +=  -DISOTHERM_EQS
@@ -64,7 +64,7 @@ OPT   +=  -DOUTPUTTIMESTEP
 #OPT   +=  -DSELECTIVE_NO_GRAVITY=2+4+8+16
 
 #--------------------------------------- Match the SNSPH Kernel
-OPT    +=  -DMATCH_SNSPH_KERNEL
+#OPT    +=  -DMATCH_SNSPH_KERNEL
 
 #--------------------------------------- Testing and Debugging options
 #OPT   +=  -DFORCETEST=0.1
@@ -234,7 +234,8 @@ OBJS   = main.o  run.o  predict.o begrun.o endrun.o global.o  \
 	 gravtree.o hydra.o  driftfac.o  \
 	 domain.o  allvars.o potential.o  \
          forcetree.o   peano.o gravtree_forcetest.o \
-	 pm_periodic.o pm_nonperiodic.o longrange.o squeeze.o cooling.o
+	 pm_periodic.o pm_nonperiodic.o longrange.o \
+	squeeze.o cooling.o feedback.o statpot.o
 
 INCL   = allvars.h  proto.h  tags.h  Makefile
 

@@ -115,6 +115,8 @@ void read_ic(char *fname)
     {
       if(All.InitGasTemp > 0)
 	{
+	    if(ThisTask == 0) printf("Using initial temperature in control file.  T = %f\n",
+				     All.InitGasTemp);
 	  u_init = (BOLTZMANN / PROTONMASS) * All.InitGasTemp;
 	  u_init *= All.UnitMass_in_g / All.UnitEnergy_in_cgs;	/* unit conversion */
 
@@ -133,13 +135,18 @@ void read_ic(char *fname)
 
 	  for(i = 0; i < N_gas; i++)
 	    {
-	      if(SphP[i].Entropy == 0)
-		SphP[i].Entropy = u_init;
+		if(SphP[i].Entropy == 0) /* redunancy: must read in array of u=0 for this to apply. */
+		    SphP[i].Entropy = u_init;
 
 	      /* Note: the coversion to entropy will be done in the function init(),
 	         after the densities have been computed */
 	    }
 	}
+      else
+	  if(ThisTask == 0){ 
+	      printf("Control file specifies zero initial temperature.\n");
+	      printf("          Using ICs file to set internal energy.\n");
+	  }
     }
 
   for(i = 0; i < N_gas; i++)
