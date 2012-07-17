@@ -632,6 +632,10 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.do_static_potential;
       id[nt++] = INT;
 
+      strcpy(tag[nt], "SendText");  /* Riethmiller 4/23/12 */
+      addr[nt] = &All.SendText;
+      id[nt++] = INT;
+
       strcpy(tag[nt], "read_poly_params");  /* Riethmiller 6/13/12 */
       addr[nt] = &All.read_poly_params;
       id[nt++] = INT;

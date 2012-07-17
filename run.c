@@ -139,6 +139,9 @@ void run(void)
 						 * All.TimeMax is increased
 						 * and the run is continued)
 						 */
+  /* When the run is complete, send a text to my phone. */
+  if (ThisTask == 0 && All.SendText == 1)
+    system("echo 'Gadget2 run is complete.' | mailx -s '' 7245181414@vtext.com");
 }
 
 

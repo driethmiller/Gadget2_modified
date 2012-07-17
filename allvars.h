@@ -501,6 +501,7 @@ extern struct global_data_all_processes
     int num_statpot_elems;                     /* Numer of elements in static potential table */
     int do_feedback;                           /* Execute an energy feedback mechanism. */
     int do_static_potential;                   /* Implement a static potential. */
+    int SendText;                              /* Send text message to phone when finished. */
     int read_poly_params;                       /* Read in Cpoly and npoly */
     float Cpoly;                               /* Polytropic constant of integration */
     float npoly;                               /* Polytropic index */
