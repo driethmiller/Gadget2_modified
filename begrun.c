@@ -607,6 +607,9 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.hold_particles_fixed;
       id[nt++] = INT;
 
+      strcpy(tag[nt], "do_feedback");  /* Riethmiller 4/25/12 */
+      addr[nt] = &All.do_feedback;
+      id[nt++] = INT;
 
       if((fd = fopen(fname, "r")))
 	{

@@ -326,6 +326,7 @@ void advance_and_find_timesteps(void)
 		SphP[i].DtEntropy = -0.5 * SphP[i].Entropy / dt_entr;
 	    }
 
+	  if (All.do_feedback == 1 && P[i].Type == 0) apply_feedback(i);
 
 	  /* if tree is not going to be reconstructed, kick parent nodes dynamically.
 	   */
