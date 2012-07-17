@@ -127,7 +127,7 @@ struct sph_particle_data
  *DomainSphBuf;                 /*!< buffer for SPH particle data in domain decomposition */
 
 struct cooltable *SD_cooltable;
-
+struct statpot_table *statpot;
     
 
 

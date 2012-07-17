@@ -63,6 +63,8 @@ void compute_accelerations(int mode)
       squeeze();
   }
 
+  if (All.do_static_potential == 1) static_potential();
+
   if(All.TotN_gas > 0)
     {
       if(ThisTask == 0)

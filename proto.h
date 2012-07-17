@@ -129,6 +129,7 @@ int    imin(int, int);
 void   init(void);
 void   init_drift_table(void);
 void   init_peano_map(void);
+float  interpolate_statpot(float r, int mode);
 
 void   long_range_force(void);
 void   long_range_init(void);
@@ -173,6 +174,7 @@ void   read_header_attributes_in_hdf5(char *fname);
 void   read_ic(char *fname);
 int    read_outputlist(char *fname);
 void   read_parameter_file(char *fname);
+void   read_statpot_table(char *fname);
 void   readjust_timebase(double TimeMax_old, double TimeMax_new);
 
 void   reorder_gas(void);
@@ -189,6 +191,7 @@ void   set_softenings(void);
 void   set_units(void);
 
 void   setup_smoothinglengths(void);
+void   static_potential(void);
 void   statistics(void);
 void   terminate_processes(void);
 double timediff(double t0, double t1);

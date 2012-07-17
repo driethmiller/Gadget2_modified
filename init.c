@@ -44,6 +44,7 @@ void init(void)
     }
 
   if(All.do_cooling == 1) read_CoolingTable(All.CoolingFile);
+  if(All.do_static_potential == 1) read_statpot_table(All.StatPotFile);
 
   All.Time = All.TimeBegin;
   All.Ti_Current = 0;

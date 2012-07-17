@@ -480,6 +480,7 @@ extern struct global_data_all_processes
   char InitCondFile[MAXLEN_FILENAME];          /*!< filename of initial conditions */
   char OutputDir[MAXLEN_FILENAME];             /*!< output directory of the code */
   char CoolingFile[MAXLEN_FILENAME];           /* File containing cooling table */
+  char StatPotFile[MAXLEN_FILENAME];           /* File containing static potential table */
   char SnapshotFileBase[MAXLEN_FILENAME];      /*!< basename to construct the names of snapshotf files */
   char EnergyFile[MAXLEN_FILENAME];            /*!< name of file with energy statistics */
   char CpuFile[MAXLEN_FILENAME];               /*!< name of file with cpu-time statistics */
@@ -496,7 +497,15 @@ extern struct global_data_all_processes
     int do_cooling;                            /* Evaluate and interpolate a cooling curve. */
     int num_cooling_elems;                     /* Number of elements in the cooling table. */
     int hold_particles_fixed;                  /* Hold particle positions fixed while cooling testis executed. */
+    int num_statpot_elems;                     /* Numer of elements in static potential table */
     int do_feedback;                           /* Execute an energy feedback mechanism. */
+    int do_static_potential;                   /* Implement a static potential. */
+    int read_poly_params;                       /* Read in Cpoly and npoly */
+    float Cpoly;                               /* Polytropic constant of integration */
+    float npoly;                               /* Polytropic index */
+    float Kpoly;                               /* Polytropic constant related to gas mass */
+    float adindex;                             /* adiabatic index from npoly */
+    float DMrhonorm;                           /* rhonorm for the dark matter distribution */
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
 
@@ -587,6 +596,14 @@ extern struct cooltable
     float mubar;
 }
     *SD_cooltable;
+
+extern struct statpot_table
+{
+    float dm_pot;
+    float dm_mass;
+    float dm_r;
+}
+    *statpot;
 
 
 /*  Variables for Tree
