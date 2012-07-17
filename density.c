@@ -614,3 +614,30 @@ int dens_compare_key(const void *a, const void *b)
 
   return 0;
 }
+
+
+/*! This routine is an alternative the the main density() function.  In this
+alternate version, we set all particle densities equal, and invert the density
+to set the smoothing length.  This is an UNREALISTIC assumption, and should not
+be used except in diagnostic tests!
+*/
+
+void alt_density(){
+    int i;
+    float ave_dens = 1.e-24;  // 1 H atom per cubic centimeter, cgs
+    float r, r2, Umass;
+
+    ave_dens = 1.6161972e-25;
+    ave_dens /= All.UnitDensity_in_cgs;
+
+    for (i=0; i<NumPart; i++){
+        r2 = P[i].Pos[0] * P[i].Pos[0] + P[i].Pos[1] * P[i].Pos[1] + P[i].Pos[2] * P[i].Pos[2];
+        r = sqrt(r2);
+        SphP[i].Density = ave_dens;
+        SphP[i].Hsml = pow(ave_dens,-0.3333333);
+	
+	Umass = SphP[i].Entropy / GAMMA_MINUS1 * pow(SphP[i].Density, GAMMA_MINUS1);
+	SphP[i].Pressure = Umass * SphP[i].Density * GAMMA_MINUS1;
+	
+    }
+}

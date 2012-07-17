@@ -50,9 +50,10 @@ void move_particles(int time0, int time1)
 
   for(i = 0; i < NumPart; i++)
     {
-      for(j = 0; j < 3; j++)
-	P[i].Pos[j] += P[i].Vel[j] * dt_drift;
-
+	if(All.hold_particles_fixed != 1){
+	    for(j = 0; j < 3; j++)
+		P[i].Pos[j] += P[i].Vel[j] * dt_drift;
+	}
       if(P[i].Type == 0)
 	{
 #ifdef PMGRID

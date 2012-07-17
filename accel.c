@@ -72,7 +72,12 @@ void compute_accelerations(int mode)
 	}
 
       tstart = second();
-      density();		/* computes density, and pressure */
+
+      if (All.hold_particles_fixed){
+	  alt_density();
+      } else 
+	  density();		/* computes density, and pressure */
+
       tend = second();
       All.CPU_Hydro += timediff(tstart, tend);
 

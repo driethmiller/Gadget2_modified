@@ -37,6 +37,9 @@ void begrun(void)
 
   read_parameter_file(ParameterFile);	/* ... read in parameters for this run */
 
+  if(ThisTask == 0 && All.hold_particles_fixed == 1)
+      printf("Holding particles fixed in space for cooling test.\n");
+
   allocate_commbuffers();	/* ... allocate buffer-memory for particle 
 				   exchange during force computation */
   set_units();
@@ -596,6 +599,10 @@ void read_parameter_file(char *fname)
 
       strcpy(tag[nt], "do_cooling");  /* Riethmiller 4/19/12 */
       addr[nt] = &All.do_cooling;
+      id[nt++] = INT;
+
+      strcpy(tag[nt], "hold_particles_fixed");  /* Riethmiller 4/20/12 */
+      addr[nt] = &All.hold_particles_fixed;
       id[nt++] = INT;
 
 

@@ -280,7 +280,8 @@ void hydro_force(void)
 			  for(k = 0; k < 3; k++)
 			    SphP[place].HydroAccel[k] += HydroDataPartialResult[source].Acc[k];
 
-			  SphP[place].DtEntropy += HydroDataPartialResult[source].DtEntropy;
+			  if (All.hold_particles_fixed != 1)
+			      SphP[place].DtEntropy += HydroDataPartialResult[source].DtEntropy;
 
 			  if(SphP[place].MaxSignalVel < HydroDataPartialResult[source].MaxSignalVel)
 			    SphP[place].MaxSignalVel = HydroDataPartialResult[source].MaxSignalVel;
@@ -530,7 +531,8 @@ void hydro_evaluate(int target, int mode)
 		  acc[0] -= hfc * dx;
 		  acc[1] -= hfc * dy;
 		  acc[2] -= hfc * dz;
-		  dtEntropy += 0.5 * hfc_visc * vdotr2;
+		  if(All.hold_particles_fixed != 1) 
+		      dtEntropy += 0.5 * hfc_visc * vdotr2;
 		}
 	    }
 	}

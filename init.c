@@ -226,8 +226,11 @@ void setup_smoothinglengths(void)
 #endif
 	}
     }
-
-  density();
+    
+    if (All.hold_particles_fixed == 1){
+	alt_density();
+    } else
+	density();
 }
 
 
