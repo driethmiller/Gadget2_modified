@@ -131,6 +131,8 @@ void   init_drift_table(void);
 void   init_peano_map(void);
 float  interpolate_statpot(float r, int mode);
 
+void   killwithsegfault(void);
+
 void   long_range_force(void);
 void   long_range_init(void);
 void   long_range_init_regionsize(void);

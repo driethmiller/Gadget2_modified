@@ -5,11 +5,12 @@
 #include <mpi.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/types.h>
 
 #include "allvars.h"
 #include "proto.h"
 
-
+#define DEBUG
 /*! \file endrun.c 
  *  \brief Termination of simulation
  *
@@ -29,10 +30,17 @@ void endrun(int ierr)
       printf("task %d: endrun called with an error level of %d\n\n\n", ThisTask, ierr);
       fflush(stdout);
 #ifdef DEBUG
+      /* if we're debugging, kill the code with a segfault so we know exactly where it crashed,
+	 instead of "gracefully exiting" the program. */
+
+      killwithsegfault();
+
+      /* This is what was actually here before.
       terminate_processes();
       raise(SIGABRT);
       sleep(60);
-#else
+      */
+#else 
       MPI_Abort(MPI_COMM_WORLD, ierr);
 #endif
       exit(0);
@@ -40,4 +48,10 @@ void endrun(int ierr)
 
   MPI_Finalize();
   exit(0);
+}
+
+
+
+void killwithsegfault(void){
+    kill(getpid(), SIGSEGV);
 }
