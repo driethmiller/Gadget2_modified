@@ -481,6 +481,7 @@ extern struct global_data_all_processes
   char OutputDir[MAXLEN_FILENAME];             /*!< output directory of the code */
   char CoolingFile[MAXLEN_FILENAME];           /* File containing cooling table */
   char StatPotFile[MAXLEN_FILENAME];           /* File containing static potential table */
+  char ASCII_GasFile[MAXLEN_FILENAME];         /* File containing ascii gas data */ 
   char SnapshotFileBase[MAXLEN_FILENAME];      /*!< basename to construct the names of snapshotf files */
   char EnergyFile[MAXLEN_FILENAME];            /*!< name of file with energy statistics */
   char CpuFile[MAXLEN_FILENAME];               /*!< name of file with cpu-time statistics */

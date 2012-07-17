@@ -129,6 +129,13 @@ void begrun(void)
       /* If we're restarting, then we skipped init(), which calls these! */
       if(All.do_cooling == 1) read_CoolingTable(All.CoolingFile);
       if(All.do_static_potential == 1) read_statpot_table(All.StatPotFile);
+      if(All.read_poly_params == 1){
+	  FILE *fp = fopen(All.ASCII_GasFile,"r");
+	  float junk;
+	  fscanf(fp,"%d %f %f %f",&junk, &All.Kpoly, &All.npoly, &All.Cpoly);
+	  fclose(fp);
+      }
+
     }
 
 #ifdef PMGRID
@@ -348,6 +355,11 @@ void read_parameter_file(char *fname)
       strcpy(tag[nt], "StatPotFile");
       addr[nt] = All.StatPotFile;
       id[nt++] = STRING;
+
+      strcpy(tag[nt], "ASCII_GasFile");
+      addr[nt] = All.ASCII_GasFile;
+      id[nt++] = STRING;
+
       strcpy(tag[nt], "SnapshotFileBase");
       addr[nt] = All.SnapshotFileBase;
       id[nt++] = STRING;
@@ -619,6 +631,11 @@ void read_parameter_file(char *fname)
       strcpy(tag[nt], "do_static_potential");  /* Riethmiller 4/29/12 */
       addr[nt] = &All.do_static_potential;
       id[nt++] = INT;
+
+      strcpy(tag[nt], "read_poly_params");  /* Riethmiller 6/13/12 */
+      addr[nt] = &All.read_poly_params;
+      id[nt++] = INT;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");
