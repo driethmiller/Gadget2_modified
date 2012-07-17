@@ -297,7 +297,9 @@ void advance_and_find_timesteps(void)
 
 	      /* In case of cooling, we prevent that the entropy (and
 	         hence temperature decreases by more than a factor 0.5 */
-
+	      
+	      if (All.do_cooling == 1 && P[i].Type ==0) apply_CoolingTable(i);
+	      
 	      if(SphP[i].DtEntropy * dt_entr > -0.5 * SphP[i].Entropy)
 		SphP[i].Entropy += SphP[i].DtEntropy * dt_entr;
 	      else

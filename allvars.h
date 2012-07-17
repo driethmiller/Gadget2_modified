@@ -479,7 +479,7 @@ extern struct global_data_all_processes
 
   char InitCondFile[MAXLEN_FILENAME];          /*!< filename of initial conditions */
   char OutputDir[MAXLEN_FILENAME];             /*!< output directory of the code */
-    char CoolingFile[MAXLEN_FILENAME];         /* File containing cooling table */
+  char CoolingFile[MAXLEN_FILENAME];           /* File containing cooling table */
   char SnapshotFileBase[MAXLEN_FILENAME];      /*!< basename to construct the names of snapshotf files */
   char EnergyFile[MAXLEN_FILENAME];            /*!< name of file with energy statistics */
   char CpuFile[MAXLEN_FILENAME];               /*!< name of file with cpu-time statistics */

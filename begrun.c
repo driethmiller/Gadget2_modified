@@ -125,6 +125,8 @@ void begrun(void)
 
       if(All.TimeMax != all.TimeMax)
 	readjust_timebase(All.TimeMax, all.TimeMax);
+      /* If we're restarting, then we skipped init(), which calls these! */
+      if(All.do_cooling == 1) read_CoolingTable(All.CoolingFile);
     }
 
 #ifdef PMGRID

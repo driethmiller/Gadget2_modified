@@ -14,6 +14,7 @@ void   advance_and_find_timesteps(void);
 void   allocate_commbuffers(void);
 void   allocate_memory(void);
 void   alt_density();
+void   apply_CoolingTable(int i);
 void   begrun(void);
 int    blockpresent(enum iofields blocknr);
 void   catch_abort(int sig);
