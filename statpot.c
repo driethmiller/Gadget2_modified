@@ -33,7 +33,6 @@ void read_statpot_table(char *fname){
 void static_potential(){
     int i;
     float r, dm_mass, dm_pot, Ftot, Fx, Fy, Fz, aa;
-    FILE *fp;
     if (ThisTask ==0) printf("Applying static potential to gas particles.\n");
 
     aa = 1.0;
@@ -82,6 +81,7 @@ float interpolate_statpot(float r, int mode){
     int j, fixind;
     float nu;
     float thismass, thispot;
+    float returnme;
 
     /* This routine has been tested, works perfectly as long as the point to
        be interpolated lies within the table.  */
@@ -99,6 +99,8 @@ float interpolate_statpot(float r, int mode){
     thispot = statpot[fixind].dm_pot * (1.-nu) +
         statpot[fixind+1].dm_pot * nu;
 
-    if (mode == 0) return thismass;
-    if (mode == 1) return thispot;
+    if (mode == 0) returnme = thismass;
+    if (mode == 1) returnme = thispot;
+    
+    return returnme;
 }
