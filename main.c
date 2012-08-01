@@ -3,6 +3,7 @@
 #include <string.h>
 #include <math.h>
 #include <mpi.h>
+#include <sys/time.h>
 
 #include "allvars.h"
 #include "proto.h"
@@ -22,10 +23,25 @@
 int main(int argc, char **argv)
 {
   double t0, t1;
+  FILE *fpt, *fp1;
+  clock_t begin, end;
+  double time_spent;
 
   MPI_Init(&argc, &argv);
   MPI_Comm_rank(MPI_COMM_WORLD, &ThisTask);
   MPI_Comm_size(MPI_COMM_WORLD, &NTask);
+
+  if (ThisTask == 0){
+      if ((fp1 = fopen("timer.dat","r"))){
+	  printf("  Erasing timer.dat.\n");
+	  system("rm timer.dat");
+	  fclose(fp1);
+      }
+      printf("Starting timer./n");
+      begin = clock();
+      system("echo 'Gadget run complete.' >> timer.dat");
+      system("date >> timer.dat");
+  }
 
   if(NTask <= 1)
     {
@@ -71,6 +87,33 @@ int main(int argc, char **argv)
   run();			/* main simulation loop */
 
   MPI_Finalize();		/* clean up & finalize MPI */
+  
+  if (ThisTask == 0){
+      system("date >> timer.dat");
+      end = clock();
+      time_spent = (double)(end - begin) / CLOCKS_PER_SEC;
+      int trunc_time = (int)time_spent;
+      int days = trunc_time / (24*3600);
+      int hours = (trunc_time - days*24*3600) / 3600;
+      int minutes = (trunc_time- days*24*3600 - hours*3600) / 60;
+      float seconds = time_spent - days*24*3600 - hours*3600 - minutes*60;
+      printf("Time taken (seconds): %lf\n",time_spent);
+      printf("Time taken (dd:hh:mm:ss): %.2d : %.2d : %.2d : %f\n\n",
+	     days,hours,minutes,seconds);
+      fpt = fopen("timer.dat","a");
+      fprintf(fpt,"Time taken (dd:hh:mm:ss): %.2d : %.2d : %.2d : %f\n\n",
+	      days,hours,minutes,seconds);
+      fclose(fpt);
+
+      if (All.SendText == 1){
+	  char *str1 = "more timer.dat | mailx -s '' ";
+	  char *str2 = "7245181414@vtext.com";
+	  printf("Texting contents of timer.dat to %s.\n",str2);
+	  char *str3 = malloc(snprintf(NULL,0,"%s %s",str1,str2)+1);
+	  sprintf(str3,"%s %s",str1,str2);
+	  system(str3);
+      }
+  }
 
   return 0;
 }
