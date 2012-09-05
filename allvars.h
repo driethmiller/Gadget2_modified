@@ -54,7 +54,9 @@ typedef  long long  peanokey;    /*!< defines the variable type used for Peano-H
 
 #define  GAMMA_MINUS1  (GAMMA-1)
 
-#define  HYDROGEN_MASSFRAC 0.76  /*!< mass fraction of hydrogen, relevant only for radiative cooling */
+//#define  HYDROGEN_MASSFRAC 0.76  /*!< mass fraction of hydrogen, relevant only for radiative cooling */
+#define  HYDROGEN_MASSFRAC 0.704  /*!< mass fraction of hydrogen (solar), relevant only for radiative cooling */
+#define  METAL_MASSFRAC 0.019    /*!< mass fraction of metals (solar), relevant only for radiative cooling */
 
 /* Some physical constants in cgs units */
 
