@@ -9,20 +9,21 @@
 
 double Y_integrand(double T){
     int i, num = All.num_cooling_elems;
-    double *table_L = malloc(num * sizeof(double));
-    double *table_T = malloc(num * sizeof(double));
+    double *inv_table_L = malloc(num * sizeof(double));
+    double *Log_table_T = malloc(num * sizeof(double));
+    double logT = log10(T);
 
     for (i=0; i<num; i++){
-	table_L[i] = SD_cooltable[i].lambda;
-	table_T[i] = SD_cooltable[i].T;
+	inv_table_L[i] = 1. / SD_cooltable[i].lambda;
+	Log_table_T[i] = SD_cooltable[i].logT;
     }
 
-    double L = invertfunction_single(table_L,table_T,T,num,0);
+    double invL = invertfunction_single(inv_table_L,Log_table_T,logT,num,0);
 
-    free(table_L);
-    free(table_T);
+    free(inv_table_L);
+    free(Log_table_T);
 
-    return 1./L;
+    return invL;
 }
     
 

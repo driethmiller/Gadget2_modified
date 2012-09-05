@@ -8,7 +8,7 @@
 
 void read_CoolingTable(char *fname){
     FILE *fp, *fp1;
-    int i, j;
+    int i;
     double a, b;
 
     if (ThisTask == 0) printf("Reading cooling table.\n");
@@ -155,16 +155,16 @@ void apply_CoolingTable(int i, double dt_entr){
 	int j;
 
 	nTable = All.num_cooling_elems;
-	double tableT[nTable];
-	double tableL[nTable];
+	double Log_tableT[nTable];
+	double Log_tableL[nTable];
 	double tableY[nTable];
 	for (j=0;j<nTable;j++){
-	    tableT[j] = SD_cooltable[j].T;
-	    tableL[j] = SD_cooltable[j].lambda;
+	    Log_tableT[j] = SD_cooltable[j].logT;
+	    Log_tableL[j] = SD_cooltable[j].log_lambda_norm;
 	    tableY[j] = SD_cooltable[j].Y;
 	}
-	double Tref = tableT[nTable-1];
-	double Lref = tableL[nTable-1];
+	double Tref = pow(10,Log_tableT[nTable-1]);
+	double Lref = pow(10,Log_tableL[nTable-1]);
 
 	double rho = SphP[i].Density * All.UnitDensity_in_cgs;
 
@@ -178,8 +178,11 @@ void apply_CoolingTable(int i, double dt_entr){
 	/* Umass is in Gadget units, need in cgs. */
 	double thisT = Umass * (All.UnitEnergy_in_cgs / All.UnitMass_in_g) *
 	    mu * (GAMMA_MINUS1) / kB;
-	double thisLambda = invertfunction_single(tableL,tableT,thisT,nTable,0);
-	double thisY = invertfunction_single(tableY,tableT,thisT,nTable,0);
+
+	double thisLambda = invertfunction_single(Log_tableL,Log_tableT,log10(thisT),nTable,0);
+	thisLambda = pow(10,thisLambda);
+
+	double thisY = invertfunction_single(tableY,Log_tableT,log10(thisT),nTable,0);
 
 	/* Now we have thisT, thisLambda, and thisY */
 
@@ -188,7 +191,8 @@ void apply_CoolingTable(int i, double dt_entr){
 	double dt_entr_cgs = dt_entr * All.UnitTime_in_s;
 
 	double arg = thisY + (thisT / Tref) * (Lref / thisLambda) * (dt_entr_cgs / tcool);
-	double nextT = invertfunction_single(tableT,tableY,arg,nTable,0);
+	double nextT = invertfunction_single(Log_tableT,tableY,arg,nTable,0);
+	nextT = pow(10,nextT);
 
 	/* for Tdot, we really do want dt_entr in Gadget units. */
 	double Tdot = (nextT - thisT)/dt_entr;
