@@ -627,8 +627,9 @@ void alt_density(){
     float ave_dens = 1.e-24;  // 1 H atom per cubic centimeter, cgs
     float r, r2, Umass;
 
-    ave_dens = 1.6161972e-25;
-    ave_dens /= All.UnitDensity_in_cgs;
+    //ave_dens = 1.6161972e-25;
+    //ave_dens /= All.UnitDensity_in_cgs;
+    ave_dens = 1.0 / (60. * 60. * 60.);
 
     for (i=0; i<NumPart; i++){
         r2 = P[i].Pos[0] * P[i].Pos[0] + P[i].Pos[1] * P[i].Pos[1] + P[i].Pos[2] * P[i].Pos[2];
