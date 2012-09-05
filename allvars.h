@@ -596,6 +596,11 @@ extern struct cooltable
     float rho24;
     float Ci;
     float mubar;
+    float T;
+    float U;
+    float lambda;
+    float dT;
+    float Y;
 }
     *SD_cooltable;
 

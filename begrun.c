@@ -127,7 +127,7 @@ void begrun(void)
 	readjust_timebase(All.TimeMax, all.TimeMax);
       
       /* If we're restarting, then we skipped init(), which calls these! */
-      if(All.do_cooling == 1) read_CoolingTable(All.CoolingFile);
+      if(All.do_cooling > 0) read_CoolingTable(All.CoolingFile);
       if(All.do_static_potential == 1) read_statpot_table(All.StatPotFile);
       if(All.read_poly_params == 1){
 	  FILE *fp = fopen(All.ASCII_GasFile,"r");

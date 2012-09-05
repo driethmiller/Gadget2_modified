@@ -7,14 +7,17 @@
 #include "proto.h"
 
 void read_CoolingTable(char *fname){
-    FILE *fp;
-    int i;
+    FILE *fp, *fp1;
+    int i, j;
+    double a, b;
 
-    printf("Reading cooling table.\n");
+    if (ThisTask == 0) printf("Reading cooling table.\n");
 
     fp = fopen(fname,"r");
     fscanf(fp,"%d",&All.num_cooling_elems);
     SD_cooltable = malloc(All.num_cooling_elems*sizeof(struct cooltable));
+
+    /* REMEBER THIS TABLE IS ENTIRELY IN CGS!!! */
 
     for (i=0; i<All.num_cooling_elems; i++){
 	fscanf(fp,"%f %f %f %f %f %f %f %f %f %f %f %f",
@@ -30,30 +33,95 @@ void read_CoolingTable(char *fname){
 	       &SD_cooltable[i].rho24,
 	       &SD_cooltable[i].Ci,
 	       &SD_cooltable[i].mubar);
+	SD_cooltable[i].T = pow(10,SD_cooltable[i].logT);
+	SD_cooltable[i].U = pow(10,SD_cooltable[i].logU);
+	SD_cooltable[i].lambda = pow(10,SD_cooltable[i].log_lambda_norm);
     }
     fclose(fp);
+
+    double Tref = SD_cooltable[All.num_cooling_elems-1].T;
+    double lambda_Tref =  SD_cooltable[All.num_cooling_elems-1].lambda;
+
+    /* Construct the Temporal Evolution Function Y(T) using Simpson's Rule*/
+    double integral[All.num_cooling_elems];
+    int counter=0;
+    double EPS = 1.0e-6 * All.num_cooling_elems;
+    int finished = 0;
+    
+    while (finished != 2){
+	for (i=0; i<All.num_cooling_elems; i++){
+	    if (i % 100 == 0) 
+		singlPrintf("Y(T): Finished %d of %d\n",i,All.num_cooling_elems);
+	    b = Tref;
+	    a = SD_cooltable[i].T;
+	    integral[i] = qsimp(Y_integrand,a,b,EPS); /* from Numerical Recipes */
+	    SD_cooltable[i].Y = lambda_Tref / Tref * integral[i];
+	}
+	/* the function is_mono() returns:
+	   0 if monocheck fails
+	   1 if monotonic increasing
+	   2 if monotonic decreasing
+	   3 if not monotonic
+	   (We know Y(T) is supposed to be monotonic decreasing.) */
+	finished = is_mono(integral,All.num_cooling_elems);
+
+	if (finished != 2){
+	    if (counter > 5){
+		/* If we have to go through this process more than five times, it
+		   means we've made a non-optimal choice for EPS, or else something
+		   is wrong.*/
+		singlPrintf("Tried 5 times to compute Y(T), giving up.\n");
+		killwithsegfault();
+	    }else{
+		singlPrintf("Failed to construct Y(T) monotonically:\n");
+		singlPrintf("  increasing accuracy requirement and retrying.\n");
+		EPS *= 1.e-1;
+		counter++;
+	    }
+	}
+    }
+    singlPrintf("Successfully constructed Y(T).\n\n");
+
+
+    /* Save some table data to a file, for inspection if desired. */
+    if (ThisTask == 0){
+	fp1 = fopen("Y_of_T.dat","w");
+	fprintf(fp1,"%e\n",Tref);
+	fprintf(fp1,"%e\n",lambda_Tref);
+	for (i=0; i<All.num_cooling_elems; i++)
+	    fprintf(fp1,"%e  %e  %e  %e %e\n",
+		    SD_cooltable[i].T,
+		    SD_cooltable[i].dT,
+		    SD_cooltable[i].lambda,
+		    SD_cooltable[i].Y,
+		    lambda_Tref / Tref * integral[i]);
+	fclose(fp1);
+	
+	if ((fp = fopen("coolcheck.dat","r")))
+	    system("rm coolcheck.dat");
+    }
 }
 
-
-void apply_CoolingTable(int i){
-    double Temperature, logTemp, logLambda, Lambda, Umass, ne, ni, e_per_ion;
-    double minlogT, maxlogT, nu, UmassDot, EntDot, n2, Clambda, kB, rho;
-    int j, nTable, fixind;
+void apply_CoolingTable(int i, double dt_entr){
+    double Temperature, Lambda, Umass, e_per_ion;
+    double  UmassDot, EntDot, n2, Clambda, kB, rho;
+    int nTable;
     double mp, mu;
+    FILE *fp;
 
-    int cool_method = 1;    /* 1 = T^(1/2) Cooling Curve
-			       2 = Sutherland & Dopita Cooling Curve
-			    */
-
-    kB = BOLTZMANN / All.UnitEnergy_in_cgs;
-    mp = PROTONMASS / All.UnitMass_in_g;
+    kB = BOLTZMANN;
+    mp = PROTONMASS;
 
     Umass = SphP[i].Entropy / GAMMA_MINUS1 * pow(SphP[i].Density, GAMMA_MINUS1);
 
     /* The T^(1/2) Cooling Method */
-    if (cool_method == 1){
+    if (All.do_cooling == 1){
+
+	kB /= All.UnitEnergy_in_cgs;
+	mp /= All.UnitMass_in_g;
 
 	Clambda = 6.9e-28; //erg cm^3 s^-1 from Cowie & Binney ApJ 1977 215:723
+	Clambda = 6.9e-26; //erg cm^3 s^-1 from Cowie & Binney ApJ 1977 215:723
 	e_per_ion = 1.0;  //Assume completely ionzied hydrogen for now.
 	mu = 4.0 / (8. - 5*(1.-HYDROGEN_MASSFRAC)); //dimensionless, scale-free.      
 
@@ -76,49 +144,71 @@ void apply_CoolingTable(int i){
     }
 
 
-    /* The Sutherland and Dopita Cooling Table method */
-    if (cool_method == 2){
+    /* The Townsend 2009 Exact Integration Scheme, using an input cooling table */
+    if (All.do_cooling == 2){
+
+	/* The table is entirely in cgs, we will need to work with all Gadget
+	   quantities in cgs.  Converting the table to Gadget units is problematic
+	   as it introduces data type precision problems due to the extreme
+	   range of values involved. */
+
+	int j;
+
 	nTable = All.num_cooling_elems;
-	
-	minlogT = SD_cooltable[0].logT;
-	maxlogT = SD_cooltable[nTable-1].logT;
-	
-	Umass = SphP[i].Entropy / GAMMA_MINUS1 * pow(SphP[i].Density, GAMMA_MINUS1);
-	Temperature = Umass * mu * 0.66666 / kB;
-	logTemp = log10(Temperature);
-	
-	/* if logTemp falls inside the interpolation range */
-	if(minlogT < logTemp && logTemp < maxlogT){ 
-	    
-	    /* need to find the interpolation index of logT closest to but 
-	       less than logTemp */
-	    for (j=0; j<nTable; j++)
-		if(SD_cooltable[j].logT < logTemp) fixind = j;
-	    
-	    /* now compute the interpolation fraction nu between fixind and fixind+1 */
-	    nu = (logTemp - SD_cooltable[fixind].logT) / 
-		(SD_cooltable[fixind+1].logT - SD_cooltable[fixind].logT);
-	    
-	    ne = SD_cooltable[fixind].ne*(1.-nu) + SD_cooltable[fixind+1].ne*nu;
-	    ni = SD_cooltable[fixind].nH*(1.-nu) + SD_cooltable[fixind+1].nH*nu;
-	    logLambda = SD_cooltable[fixind].log_lambda_norm*(1.-nu) +
-		SD_cooltable[fixind+1].log_lambda_norm*nu;
-	    Lambda = pow(10,logLambda);
-	    
-	    e_per_ion = ne / ni;  /* number of electrons per ion */
-	    
-	    /* the REAL ne and ni must be calculated; we can't use these raw from
-	       the interpolation table because the real quantities depend on density.
-	       We redefine them now. */
-	    
-	    ni = SphP[i].Density / (P[i].Mass * (1. + e_per_ion));
-	    ne = ni * e_per_ion;
-	    
-	    UmassDot = Lambda * ne * ni / SphP[i].Density;
-	    EntDot = GAMMA_MINUS1 * UmassDot / pow(SphP[i].Density,GAMMA_MINUS1);
-	    SphP[i].DtEntropy -= EntDot;
+	double tableT[nTable];
+	double tableL[nTable];
+	double tableY[nTable];
+	for (j=0;j<nTable;j++){
+	    tableT[j] = SD_cooltable[j].T;
+	    tableL[j] = SD_cooltable[j].lambda;
+	    tableY[j] = SD_cooltable[j].Y;
 	}
+	double Tref = tableT[nTable-1];
+	double Lref = tableL[nTable-1];
+
+	double rho = SphP[i].Density * All.UnitDensity_in_cgs;
+
+	double X = HYDROGEN_MASSFRAC;
+        double Z = METAL_MASSFRAC;
+	double amu = 1.661e-24;  /*atomic mass unit, in grams*/
+        mu = amu / (2.*X + 3./4.*(1.-X-Z) + Z/2.);  /* dimension of mass, unlike above!!!*/
+	double mu_e = 2.*amu / (1.+X);
+	double mu_H = amu / X;
+
+	/* Umass is in Gadget units, need in cgs. */
+	double thisT = Umass * (All.UnitEnergy_in_cgs / All.UnitMass_in_g) *
+	    mu * (GAMMA_MINUS1) / kB;
+	double thisLambda = invertfunction_single(tableL,tableT,thisT,nTable,0);
+	double thisY = invertfunction_single(tableY,tableT,thisT,nTable,0);
+
+	/* Now we have thisT, thisLambda, and thisY */
+
+	double tcool = kB * mu_e * mu_H * thisT / (GAMMA_MINUS1 * rho * mu * thisLambda);
+
+	double dt_entr_cgs = dt_entr * All.UnitTime_in_s;
+
+	double arg = thisY + (thisT / Tref) * (Lref / thisLambda) * (dt_entr_cgs / tcool);
+	double nextT = invertfunction_single(tableT,tableY,arg,nTable,0);
+
+	/* for Tdot, we really do want dt_entr in Gadget units. */
+	double Tdot = (nextT - thisT)/dt_entr;
+
+	if (i == 0){
+            fp = fopen("coolcheck.dat","a");
+            fprintf(fp,"%le %le %le %le %le\n",thisT,nextT,tcool,dt_entr,SphP[i].Density);
+	    fclose(fp);
+	}
+
+	/* If this is working correctly, nextT should be less than thisT,
+	   making Tdot intrinsically negative. */
+
+	/* Now we report UmassDot in Gadget units */
+
+	UmassDot = (kB/All.UnitEnergy_in_cgs) / ((mu/All.UnitMass_in_g) * GAMMA_MINUS1) * Tdot;
+	EntDot = GAMMA_MINUS1 * UmassDot / pow(SphP[i].Density,GAMMA_MINUS1);
+	SphP[i].DtEntropy += EntDot;
     }
+    
     
 
 }

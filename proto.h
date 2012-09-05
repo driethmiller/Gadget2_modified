@@ -14,7 +14,7 @@ void   advance_and_find_timesteps(void);
 void   allocate_commbuffers(void);
 void   allocate_memory(void);
 void   alt_density();
-void   apply_CoolingTable(int i);
+void   apply_CoolingTable(int i, double dt_entr);
 void   apply_feedback(int i);
 void   begrun(void);
 int    blockpresent(enum iofields blocknr);
@@ -216,3 +216,4 @@ void   write_header_attributes_in_hdf5(hid_t handle);
 void   write_file(char *fname, int readTask, int lastTask);
 void   write_pid_file(void);
 
+double Y_integrand(double T);
