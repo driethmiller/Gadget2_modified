@@ -22,6 +22,7 @@ void   catch_abort(int sig);
 void   catch_fatal(int sig);
 void   check_omega(void);
 void   close_outputfiles(void);
+int compare_doubles(const void *X, const void *Y);
 int    compare_key(const void *a, const void *b);
 void   compute_accelerations(int mode);
 void   compute_global_quantities_of_system(void);
@@ -130,6 +131,10 @@ void   init(void);
 void   init_drift_table(void);
 void   init_peano_map(void);
 float  interpolate_statpot(float r, int mode);
+double *invertfunction(double *x_in, double *y_in, double *y_out, int num_in, int num_out,
+                       int verbose);
+double  invertfunction_single(double *xin, double *yin, double yout, int numin, int verbose);
+int    is_mono(double *array, int n);
 
 void   killwithsegfault(void);
 
@@ -170,6 +175,8 @@ void   pmpotential_periodic(void);
 
 double pow(double, double);  /* on some old DEC Alphas, the correct prototype for pow() is missing, even when math.h is included */
 
+double qsimp(double (*func)(double), double a, double b, double EPS);
+
 void   read_CoolingTable(char *fname);
 void   read_file(char *fname, int readTask, int lastTask);
 void   read_header_attributes_in_hdf5(char *fname);
@@ -182,6 +189,7 @@ void   readjust_timebase(double TimeMax_old, double TimeMax_new);
 void   reorder_gas(void);
 void   reorder_particles(void);
 void   restart(int mod);
+double  *reverse(double *arr, int n);
 void   run(void);
 void   savepositions(int num);
 
@@ -193,10 +201,14 @@ void   set_softenings(void);
 void   set_units(void);
 
 void   setup_smoothinglengths(void);
+int    singlAutoflush(int new);
+int    singlPrintf(const char *fmt, ...);
+void   squeeze();  /* Riethmiller 12/2/11 */
 void   static_potential(void);
 void   statistics(void);
 void   terminate_processes(void);
 double timediff(double t0, double t1);
+double trapzd(double (*func)(double), double a, double b, int n);
 
 #ifdef HAVE_HDF5
 void   write_header_attributes_in_hdf5(hid_t handle);
@@ -204,4 +216,3 @@ void   write_header_attributes_in_hdf5(hid_t handle);
 void   write_file(char *fname, int readTask, int lastTask);
 void   write_pid_file(void);
 
-void   squeeze();  /* Riethmiller 12/2/11 */
