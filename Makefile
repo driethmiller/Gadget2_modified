@@ -103,7 +103,7 @@ SYSTYPE="MACOSX"
 
 ifeq ($(SYSTYPE),"MACOSX")
 CC       =  mpicc
-OPTIMIZE =  -O0 -Wall -g
+OPTIMIZE =  -O3 -Wall -g
 GSL_INCL =  -I/Volumes/SecondHD/rieth/gsl/include
 GSL_LIBS =  -L/Volumes/SecondHD/rieth/gsl/lib
 FFTW_INCL =  -I//Volumes/SecondHD/rieth/fftw/include
