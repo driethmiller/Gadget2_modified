@@ -62,10 +62,10 @@ void read_CoolingTable(char *fname){
 	   1 if monotonic increasing
 	   2 if monotonic decreasing
 	   3 if not monotonic
-	   (We know Y(T) is supposed to be monotonic decreasing.) */
+	   (We know Y(T) is supposed to be monotonic.) */
 	finished = is_mono(integral,All.num_cooling_elems);
 
-	if (finished != 2){
+	if (finished != 2 && finished != 3){
 	    if (counter > 5){
 		/* If we have to go through this process more than five times, it
 		   means we've made a non-optimal choice for EPS, or else something
@@ -162,6 +162,7 @@ void apply_CoolingTable(int i, double dt_entr){
 	    Log_tableT[j] = SD_cooltable[j].logT;
 	    Log_tableL[j] = SD_cooltable[j].log_lambda_norm;
 	    tableY[j] = SD_cooltable[j].Y;
+	    //tableY[j] = -SD_cooltable[j].Y;
 	}
 	double Tref = pow(10,Log_tableT[nTable-1]);
 	double Lref = pow(10,Log_tableL[nTable-1]);
@@ -181,6 +182,9 @@ void apply_CoolingTable(int i, double dt_entr){
 
 	double thisLambda = invertfunction_single(Log_tableL,Log_tableT,log10(thisT),nTable,0);
 	thisLambda = pow(10,thisLambda);
+
+	/* Test: inverse cooling */
+	//thisLambda *= -1.0;
 
 	double thisY = invertfunction_single(tableY,Log_tableT,log10(thisT),nTable,0);
 
