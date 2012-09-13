@@ -511,6 +511,9 @@ int get_timestep(int p,		/*!< particle index */
   if(dt >= dt_displacement)
     dt = dt_displacement;
 
+  if (All.do_accretion == 1 && P[p].Type == 5)
+      dt = dt_displacement;
+
   if(dt < All.MinSizeTimestep)
     {
 #ifndef NOSTOP_WHEN_BELOW_MINTIMESTEP

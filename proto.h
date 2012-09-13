@@ -17,6 +17,7 @@ void   alt_density();
 void   apply_CoolingTable(int i, double dt_entr);
 void   apply_feedback(int i);
 void   begrun(void);
+void   BH_accrete(void);
 int    blockpresent(enum iofields blocknr);
 void   catch_abort(int sig);
 void   catch_fatal(int sig);

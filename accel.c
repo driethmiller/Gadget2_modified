@@ -101,6 +101,26 @@ void compute_accelerations(int mode)
       All.CPU_Hydro += timediff(tstart, tend);
     }
 
+
+  /* Set the velocities and accelerations of accreted particles to zero */
+  if (All.do_accretion == 1){
+      int i;
+      for (i=0; i<NumPart; i++)
+	  if (P[i].Type == 5){
+	      P[i].Vel[0] = 0;
+	      P[i].Vel[1] = 0;
+	      P[i].Vel[2] = 0;
+	      P[i].GravAccel[0] = 0;
+	      P[i].GravAccel[1] = 0;
+	      P[i].GravAccel[2] = 0;
+	      P[i].GravPM[0] = 0.;
+	      P[i].GravPM[1] = 0.;
+	      P[i].GravPM[2] = 0.;
+	      P[i].Potential = 0;
+	      P[i].OldAcc = 0;
+	  }
+  }
+  
   if(ThisTask == 0)
     {
       printf("force computation done.\n");

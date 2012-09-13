@@ -1731,13 +1731,19 @@ int force_treeevaluate_shortrange(int target, int mode)
 
 
   /* store result at the proper place */
-  if(mode == 0)
-    {
-      P[target].GravAccel[0] = acc_x;
-      P[target].GravAccel[1] = acc_y;
-      P[target].GravAccel[2] = acc_z;
-      P[target].GravCost = ninteractions;
-    }
+  if(mode == 0){
+      if (P[target].Type == 5){
+	  P[target].GravAccel[0] = 0.;
+	  P[target].GravAccel[1] = 0.;
+	  P[target].GravAccel[2] = 0.;
+	  P[target].GravCost = 0.;
+      }else{
+	  P[target].GravAccel[0] = acc_x;
+	  P[target].GravAccel[1] = acc_y;
+	  P[target].GravAccel[2] = acc_z;
+	  P[target].GravCost = ninteractions;
+      }
+  }
   else
     {
       GravDataResult[target].u.Acc[0] = acc_x;

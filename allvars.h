@@ -510,6 +510,11 @@ extern struct global_data_all_processes
     float Kpoly;                               /* Polytropic constant related to gas mass */
     float adindex;                             /* adiabatic index from npoly */
     float DMrhonorm;                           /* rhonorm for the dark matter distribution */
+    
+    int do_accretion;                          /* execute accretion onto central black hole */
+    double r_accretion;                        /* radius interior to which particles accrete
+						  onto black hole */
+
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
 

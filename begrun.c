@@ -640,6 +640,14 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.read_poly_params;
       id[nt++] = INT;
 
+      strcpy(tag[nt], "do_accretion");  /* Riethmiller 9/5/12 */
+      addr[nt] = &All.do_accretion;
+      id[nt++] = INT;
+
+      strcpy(tag[nt], "r_accretion");  /* Riethmiller 9/5/12 */
+      addr[nt] = &All.r_accretion;
+      id[nt++] = DOUBLE;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");
