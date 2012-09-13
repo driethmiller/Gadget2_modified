@@ -531,6 +531,11 @@ void hydro_evaluate(int target, int mode)
 		  acc[0] -= hfc * dx;
 		  acc[1] -= hfc * dy;
 		  acc[2] -= hfc * dz;
+		  if (acc[0] != acc[0] || acc[1] != acc[1] || acc[2] != acc[2]){
+		      printf("Hydro acc is NaN!!\n");
+		      killwithsegfault();
+		  }
+
 		  if(All.hold_particles_fixed != 1) 
 		      dtEntropy += 0.5 * hfc_visc * vdotr2;
 		}
