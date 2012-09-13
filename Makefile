@@ -97,11 +97,12 @@ MPICHLIB =  -lmpich
 #SYSTYPE="OpteronMPA"
 #SYSTYPE="OPA-Cluster32"
 #SYSTYPE="OPA-Cluster64"
-SYSTYPE="MACOSX"
+#SYSTYPE="COMA"
+SYSTYPE="WORMHOLE"
 
 #--------------------------------------- Adjust settings for target computer
 
-ifeq ($(SYSTYPE),"MACOSX")
+ifeq ($(SYSTYPE),"COMA")
 CC       =  mpicc
 OPTIMIZE =  -O3 -Wall -g
 GSL_INCL =  -I/Volumes/SecondHD/rieth/gsl/include
@@ -113,6 +114,20 @@ MPICHINCL = -I/usr/include
 HDF5INCL =  -I/usr/local/hdf5/include
 HDF5LIB  =  -L/usr/local/hdf5/lib
 endif
+
+ifeq ($(SYSTYPE),"WORMHOLE")
+CC       =  mpicc
+OPTIMIZE =  -O0 -Wall -g
+GSL_INCL =  -I/Usersrieth/gsl/include
+GSL_LIBS =  -L/Users/rieth/gsl/lib
+FFTW_INCL =  -I/Users/rieth/fftw/include
+FFTW_LIBS =  -L/Users/rieth/fftw/lib
+MPICHLIB =  -L/Users/rieth/mpich2/lib
+MPICHINCL = -I/Users/rieth/mpuch2/include
+HDF5INCL =  -I/usr/local/hdf5/include
+HDF5LIB  =  -L/usr/local/hdf5/lib
+endif
+
 
 
 ifeq ($(SYSTYPE),"MPA")
