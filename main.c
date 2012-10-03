@@ -24,7 +24,7 @@ int main(int argc, char **argv)
 {
   double t0, t1;
   FILE *fpt, *fp1;
-  clock_t begin, end;
+  struct timeval tv, tv1, tv2;
   double time_spent;
 
   MPI_Init(&argc, &argv);
@@ -38,7 +38,7 @@ int main(int argc, char **argv)
 	  fclose(fp1);
       }
       printf("Starting timer./n");
-      begin = clock();
+      if (ThisTask == 0) gettimeofday(&tv1, NULL);
       system("echo 'Gadget run complete.' >> timer.dat");
       system("date >> timer.dat");
   }
@@ -90,8 +90,8 @@ int main(int argc, char **argv)
   
   if (ThisTask == 0){
       system("date >> timer.dat");
-      end = clock();
-      time_spent = (double)(end - begin) / CLOCKS_PER_SEC;
+      gettimeofday(&tv2, NULL);
+      time_spent = (double)(tv2.tv_sec - tv1.tv_sec);
       int trunc_time = (int)time_spent;
       int days = trunc_time / (24*3600);
       int hours = (trunc_time - days*24*3600) / 3600;
