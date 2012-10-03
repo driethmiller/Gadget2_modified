@@ -611,13 +611,11 @@ extern struct cooltable
 }
     *SD_cooltable;
 
-extern struct statpot_table
-{
-    float dm_pot;
-    float dm_mass;
-    float dm_r;
-}
-    *statpot;
+
+double *statpot_r;
+double *statpot_mass;
+double *statpot_pot;
+double *statpot_a;
 
 
 /*  Variables for Tree
