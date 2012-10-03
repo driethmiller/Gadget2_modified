@@ -46,6 +46,14 @@ void gravity_tree(void)
   MPI_Status status;
 #endif
 
+  for(i=0, NumForceUpdate=0; i<NumPart; i++){ 
+      if(P[i].Ti_endstep == All.Ti_Current) 
+#ifdef SELECTIVE_NO_GRAVITY 
+	  if(!((1 << P[i].Type) & (SELECTIVE_NO_GRAVITY))) 
+#endif 
+	      NumForceUpdate++; 
+  }
+  
   /* set new softening lengths */
   if(All.ComovingIntegrationOn)
     set_softenings();

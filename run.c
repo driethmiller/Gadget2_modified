@@ -41,7 +41,7 @@ void run(void)
       every_timestep_stuff();	/* write some info to log-files */
 
 
-      if (All.do_accretion == 1)
+      if (All.do_accretion > 0)
 	  BH_accrete();
 
       domain_Decomposition();	/* do domain decomposition if needed */
