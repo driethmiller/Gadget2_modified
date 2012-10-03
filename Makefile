@@ -99,12 +99,13 @@ MPICHLIB =  -lmpich
 #SYSTYPE="OPA-Cluster64"
 #SYSTYPE="COMA"
 SYSTYPE="WORMHOLE"
+#SYSTYPE="OSC"
 
 #--------------------------------------- Adjust settings for target computer
 
 ifeq ($(SYSTYPE),"COMA")
 CC       =  mpicc
-OPTIMIZE =  -O3 -Wall -g
+OPTIMIZE =  -O0 -Wall -g
 GSL_INCL =  -I/Volumes/SecondHD/rieth/gsl/include
 GSL_LIBS =  -L/Volumes/SecondHD/rieth/gsl/lib
 FFTW_INCL =  -I//Volumes/SecondHD/rieth/fftw/include
@@ -128,7 +129,18 @@ HDF5INCL =  -I/usr/local/hdf5/include
 HDF5LIB  =  -L/usr/local/hdf5/lib
 endif
 
-
+ifeq ($(SYSTYPE),"OSC")
+CC       =  mpicc
+OPTIMIZE =  -O3 -ipo -no-prec-div
+GSL_INCL =  -I/nfs/13/ohu0377/gsl_intel/include
+GSL_LIBS =  -L/nfs/13/ohu0377/gsl_intel/lib
+FFTW_INCL =  -I/nfs/13/ohu0377/fftw_intel/include
+FFTW_LIBS =   -L/nfs/13/ohu0377/fftw_intel/lib
+MPICHLIB =   -L/usr/local/mpi/mvapich2-1.6-intel/lib
+MPICHINCL =  -I/usr/local/mpi/mvapich2-1.6-intel/include
+HDF5INCL =  -I/usr/local/hdf5/include
+HDF5LIB  =  -L/usr/local/hdf5/lib
+endif
 
 ifeq ($(SYSTYPE),"MPA")
 CC       =  mpicc   
