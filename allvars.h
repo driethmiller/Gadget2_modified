@@ -26,7 +26,7 @@
                                   *   where TIMESPAN needs to be a power of 2. Note that (1<<28) corresponds to 2^29
                                   */
 
-#define  MAXTOPNODES     200000   /*!< Maximum number of nodes in the top-level tree used for domain decomposition */
+#define  MAXTOPNODES     300000   /*!< Maximum number of nodes in the top-level tree used for domain decomposition */
 
 
 typedef  long long  peanokey;    /*!< defines the variable type used for Peano-Hilbert keys */
