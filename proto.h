@@ -32,6 +32,7 @@ int    dens_compare_key(const void *a, const void *b);
 void   density(void);
 void   density_decouple(void);
 void   density_evaluate(int i, int mode);
+double dfridr(double (*func)(double), double x, double h, double *err);
 
 void   distribute_file(int nfiles, int firstfile, int firsttask, int lasttask, int *filenr, int *master, int *last);
 double dmax(double, double);
@@ -131,7 +132,7 @@ int    imin(int, int);
 void   init(void);
 void   init_drift_table(void);
 void   init_peano_map(void);
-float  interpolate_statpot(float r, int mode);
+double  interpolate_statpot(double r, int mode);
 double *invertfunction(double *x_in, double *y_in, double *y_out, int num_in, int num_out,
                        int verbose);
 double  invertfunction_single(double *xin, double *yin, double yout, int numin, int verbose);
@@ -173,6 +174,7 @@ int    pmforce_nonperiodic(int grnr);
 void   pmforce_periodic(void);
 int    pmpotential_nonperiodic(int grnr);
 void   pmpotential_periodic(void);
+double pot_of_r(double x);
 
 double pow(double, double);  /* on some old DEC Alphas, the correct prototype for pow() is missing, even when math.h is included */
 

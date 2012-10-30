@@ -8,34 +8,60 @@
 
 void read_statpot_table(char *fname){
     FILE *fp;
-    int i;
+    int i, num;
+    double err;
 
     fp = fopen(fname,"r");
-    printf("Reading static potential table.\n");
+    singlPrintf("Reading static potential table.\n");
     fscanf(fp,"%d",&All.num_statpot_elems);
     fscanf(fp,"%f",&All.DMrhonorm);
-    statpot = malloc(All.num_statpot_elems*sizeof(struct statpot_table));
+    num = All.num_statpot_elems;
+
+    statpot_r = malloc(num*sizeof(double));
+    statpot_mass = malloc(num*sizeof(double));
+    statpot_pot = malloc(num*sizeof(double));
+    statpot_a = malloc(num*sizeof(double));
     
     for (i=0; i<All.num_statpot_elems; i++)
-	fscanf(fp,"%f %f %f",&statpot[i].dm_r, &statpot[i].dm_mass, &statpot[i].dm_pot);
+	fscanf(fp,"%lf %lf %lf",&statpot_r[i], &statpot_mass[i], &statpot_pot[i]);
+    fclose(fp);
 
-    fclose(fp);
-    /*
-    fp = fopen("check_force.dat","w");
-    fprintf(fp,"Particle 4628:\n");
-    fprintf(fp,"Pos [x,y,z] GravAccel [x,y,z] HydroAccel [x,y,z]  Time:\n");
-    fclose(fp);
-    */
+    /* dfridr() is from Numerical Recipes, returns the derivative of
+           a function (in this case, pot_of_r) at the location of r.  We
+           differentiate the potential(r) to give the acceleration needed
+           to add to each particle. Both dfridr and pot_of_r are defined in
+           dydx.c.  */
+
+    if ((fp = fopen("statpot_acc.dat","r"))){
+	singlPrintf("Reading statpot acceleration from file.\n");
+	for (i=0; i<All.num_statpot_elems; i++)
+	    fscanf(fp,"%le %le",&statpot_r[i], &statpot_a[i]);
+	fclose(fp);
+    }else{
+	double stepsize = 1.e-3 * (statpot_r[num-1] - statpot_r[0]);
+	singlPrintf("Differentiating static potential to populate acceleration array.\n");
+	singlPrintf("   This may take a few minutes...\n");
+	for (i=0; i<All.num_statpot_elems; i++){
+	    if (i % 1000 == 0)
+		singlPrintf("Finished %d of %d in statpot_a\n",i,All.num_statpot_elems);
+	    statpot_a[i] = -1.0 * dfridr(pot_of_r, statpot_r[i], stepsize, &err);
+	}
+	
+	if (ThisTask == 0){
+	    fp = fopen("statpot_acc.dat","w");
+	    for (i=0; i<All.num_statpot_elems; i++)
+		fprintf(fp,"%le %le\n",statpot_r[i],statpot_a[i]);
+	    fclose(fp);
+	}
+    }
 }
 
 
 
 void static_potential(){
     int i;
-    float r, dm_mass, dm_pot, Ftot, Fx, Fy, Fz, aa;
+    double r, Ftot, Fx, Fy, Fz, err;
     if (ThisTask ==0) printf("Applying static potential to gas particles.\n");
-
-    aa = 1.0;
 
     for(i = 0; i < N_gas; i++){ 
 	r = sqrt(P[i].Pos[0] * P[i].Pos[0] +
@@ -45,13 +71,8 @@ void static_potential(){
 	/* complain if we're outside the interpolation table. */
 	//if (r > statpot[All.num_statpot_elems-1].dm_r) killwithsegfault();
 
-	/* Only need one or the other... */
-	dm_mass = interpolate_statpot(r,0);
-	//dm_pot = interpolate_statpot(r,1); 
-
-	/* these are really accelerations, because F would require another mass term */
-	//Ftot = - All.G * dm_mass / (r*r);
-	Ftot = -4 * 3.14159 * All.DMrhonorm * aa*aa*aa * All.G / (r*r) * (log((r+aa)/aa) - r/(r+aa));
+	/* mode=2, return acceleration */
+	Ftot = interpolate_statpot(r, 2);
 
 	Fx = Ftot * P[i].Pos[0] / r;
 	Fy = Ftot * P[i].Pos[1] / r;
@@ -62,45 +83,39 @@ void static_potential(){
 	    P[i].GravAccel[1] += Fy; 
 	    P[i].GravAccel[2] += Fz; 
 	} 
-	/*
-	if (P[i].ID == 4628){
-	    fp = fopen("check_force.dat","a");
-	    fprintf(fp,"%f %f %f %f %f %f %f %f %f %lf\n",
-		    P[i].Pos[0],P[i].Pos[1],P[i].Pos[2],
-		    P[i].GravAccel[0],P[i].GravAccel[1],P[i].GravAccel[2],
-		    SphP[i].HydroAccel[0],SphP[i].HydroAccel[1],SphP[i].HydroAccel[2],All.Time);
-	    fclose(fp);
-	}
-	*/
     }
 }
 
 
     
-float interpolate_statpot(float r, int mode){
+double interpolate_statpot(double r, int mode){
     int j, fixind;
-    float nu;
-    float thismass, thispot;
-    float returnme;
+    double nu;
+    double thismass, thispot, thisacc;
+    double returnme;
 
     /* This routine has been tested, works perfectly as long as the point to
        be interpolated lies within the table.  */
 
     /* get interpolation index of dm_r closest to be less than r */
     for (j=0; j<All.num_statpot_elems; j++)
-	if (statpot[j].dm_r < r) fixind = j;
+	if (statpot_r[j] < r) fixind = j;
 
     /* now get the interpolation fraction nu */
-    nu = (r - statpot[fixind].dm_r) / (statpot[fixind+1].dm_r - statpot[fixind].dm_r);
+    nu = (r - statpot_r[fixind]) / (statpot_r[fixind+1] - statpot_r[fixind]);
     
-    thismass = statpot[fixind].dm_mass * (1.-nu) +
-	statpot[fixind+1].dm_mass * nu;
+    thismass = statpot_mass[fixind] * (1.-nu) +
+	statpot_mass[fixind+1] * nu;
 
-    thispot = statpot[fixind].dm_pot * (1.-nu) +
-        statpot[fixind+1].dm_pot * nu;
+    thispot = statpot_pot[fixind] * (1.-nu) +
+        statpot_pot[fixind+1] * nu;
+
+    thisacc = statpot_a[fixind] * (1.-nu) +
+        statpot_a[fixind+1] * nu;
 
     if (mode == 0) returnme = thismass;
     if (mode == 1) returnme = thispot;
+    if (mode == 2) returnme = thisacc;
     
     return returnme;
 }

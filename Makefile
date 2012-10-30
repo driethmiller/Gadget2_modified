@@ -263,7 +263,7 @@ OBJS   = main.o  run.o  predict.o begrun.o endrun.o global.o  \
          forcetree.o   peano.o gravtree_forcetest.o \
 	 pm_periodic.o pm_nonperiodic.o longrange.o \
 	squeeze.o cooling.o feedback.o statpot.o invertfunction.o \
-	num_integration.o nrutil.o accretion.o 
+	num_integration.o nrutil.o accretion.o dydx.o
 
 INCL   = allvars.h  proto.h  tags.h  nrutil.h Makefile
 
