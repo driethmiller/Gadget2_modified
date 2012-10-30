@@ -518,6 +518,8 @@ extern struct global_data_all_processes
     double r_feedback;                         /* radius interior to which particles are
 						  affected by BH feedback*/
     double feedback_efficiency;                /* efficiency of BH mass to energy conversion */
+    int grow_BH;                               /* place a seed black hole at center */
+    long BH_index;                             /* Particle ID of black hole */
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
 

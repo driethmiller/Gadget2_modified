@@ -74,9 +74,13 @@ void static_potential(){
 	/* mode=2, return acceleration */
 	Ftot = interpolate_statpot(r, 2);
 
-	Fx = Ftot * P[i].Pos[0] / r;
-	Fy = Ftot * P[i].Pos[1] / r;
-	Fz = Ftot * P[i].Pos[2] / r;
+	if (All.grow_BH > 0 && P[i].ID == All.BH_index){
+	    Fx = Fy = Fz = 0.0;
+	}else{
+	    Fx = Ftot * P[i].Pos[0] / r;
+	    Fy = Ftot * P[i].Pos[1] / r;
+	    Fz = Ftot * P[i].Pos[2] / r;
+	}
 
 	if(P[i].Ti_endstep == All.Ti_Current){ 
 	    P[i].GravAccel[0] += Fx; 

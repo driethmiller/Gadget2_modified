@@ -10,6 +10,7 @@
 #include <hdf5.h>
 #endif
 
+double   accrete_nearest_particle(int BHproc, double growth_limit);
 void   advance_and_find_timesteps(void);
 void   allocate_commbuffers(void);
 void   allocate_memory(void);
@@ -18,9 +19,11 @@ void   apply_CoolingTable(int i, double dt_entr);
 void   apply_feedback(int i);
 void   begrun(void);
 void   BH_accrete(void);
+void   BH_feedback(int Nacc);
 int    blockpresent(enum iofields blocknr);
 void   catch_abort(int sig);
 void   catch_fatal(int sig);
+void   center_BH(void);
 void   check_omega(void);
 void   close_outputfiles(void);
 int compare_doubles(const void *X, const void *Y);
@@ -61,6 +64,7 @@ void   empty_read_buffer(enum iofields blocknr, int offset, int pc, int type);
 void   endrun(int);
 void   energy_statistics(void);
 void   every_timestep_stuff(void);
+void   evolve_BH(void);
 
 void   ewald_corr(double dx, double dy, double dz, double *fper);
 void   ewald_force(int ii, int jj, int kk, double x[3], double force[3]);
@@ -74,7 +78,7 @@ void   find_dt_displacement_constraint(double hfac);
 int    find_files(char *fname);
 int    find_next_outputtime(int time);
 void   find_next_sync_point_and_drift(void);
-
+void   find_restarted_BH(void);
 void   force_create_empty_nodes(int no, int topnode, int bits, int x, int y, int z, int *nodecount, int *nextfree);
 void   force_exchange_pseudodata(void);
 void   force_flag_localnodes(void);
@@ -120,6 +124,7 @@ void   gravity_forcetest(void);
 void   gravity_tree(void);
 void   gravity_tree_shortrange(void);
 double gravkick_integ(double a, void *param);
+void   create_BH(void);
 
 int    hydro_compare_key(const void *a, const void *b);
 void   hydro_evaluate(int target, int mode);

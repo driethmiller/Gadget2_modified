@@ -33,6 +33,19 @@ void run(void)
     {
       t0 = second();
 
+      /* If we're using a central black hole, create / find / recenter it. */
+      if (All.grow_BH > 0){
+	  if (RestartFlag > 0){
+	      find_restarted_BH();
+	  }else{
+	      if (All.Time == 0.0 && All.NumCurrentTiStep == 0){
+		  create_BH();
+	      }else
+		  center_BH();
+	  }
+      }
+
+
       find_next_sync_point_and_drift();	/* find next synchronization point and drift particles to this time.
 					 * If needed, this function will also write an output file
 					 * at the desired time.
@@ -44,6 +57,9 @@ void run(void)
       if (All.do_accretion > 0)
 	  BH_accrete();
 
+      if (All.grow_BH > 0 && All.Time > 0. && All.NumCurrentTiStep > 0)
+	  evolve_BH();
+      
       domain_Decomposition();	/* do domain decomposition if needed */
 
 

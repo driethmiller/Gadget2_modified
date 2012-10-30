@@ -666,6 +666,10 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.feedback_efficiency;
       id[nt++] = DOUBLE;
 
+      strcpy(tag[nt], "grow_BH");  /* Riethmiller 10/16/12 */
+      addr[nt] = &All.grow_BH;
+      id[nt++] = INT;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");
