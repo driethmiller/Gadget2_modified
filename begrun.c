@@ -131,7 +131,7 @@ void begrun(void)
       if(All.do_static_potential == 1) read_statpot_table(All.StatPotFile);
       if(All.read_poly_params == 1){
 	  FILE *fp = fopen(All.ASCII_GasFile,"r");
-	  float junk;
+	  int junk;
 	  fscanf(fp,"%d %f %f %f",&junk, &All.Kpoly, &All.npoly, &All.Cpoly);
 	  fclose(fp);
       }
@@ -160,48 +160,58 @@ void begrun(void)
 /*! Computes conversion factors between internal code units and the
  *  cgs-system.
  */
-void set_units(void)
-{
-  double meanweight;
-
-  All.UnitTime_in_s = All.UnitLength_in_cm / All.UnitVelocity_in_cm_per_s;
-  All.UnitTime_in_Megayears = All.UnitTime_in_s / SEC_PER_MEGAYEAR;
-
-  if(All.GravityConstantInternal == 0)
+void set_units(void){
+    FILE *fp;  
+    double meanweight;
+    
+    All.UnitTime_in_s = All.UnitLength_in_cm / All.UnitVelocity_in_cm_per_s;
+    All.UnitTime_in_Megayears = All.UnitTime_in_s / SEC_PER_MEGAYEAR;
+    
+    if(All.GravityConstantInternal == 0)
     All.G = GRAVITY / pow(All.UnitLength_in_cm, 3) * All.UnitMass_in_g * pow(All.UnitTime_in_s, 2);
-  else
-    All.G = All.GravityConstantInternal;
-
-  All.UnitDensity_in_cgs = All.UnitMass_in_g / pow(All.UnitLength_in_cm, 3);
-  All.UnitPressure_in_cgs = All.UnitMass_in_g / All.UnitLength_in_cm / pow(All.UnitTime_in_s, 2);
-  All.UnitCoolingRate_in_cgs = All.UnitPressure_in_cgs / All.UnitTime_in_s;
-  All.UnitEnergy_in_cgs = All.UnitMass_in_g * pow(All.UnitLength_in_cm, 2) / pow(All.UnitTime_in_s, 2);
-
-  /* convert some physical input parameters to internal units */
-
-  All.Hubble = HUBBLE * All.UnitTime_in_s;
-
-  if(ThisTask == 0)
-    {
-      printf("\nHubble (internal units) = %g\n", All.Hubble);
-      printf("G (internal units) = %g\n", All.G);
-      printf("UnitMass_in_g = %g \n", All.UnitMass_in_g);
-      printf("UnitTime_in_s = %g \n", All.UnitTime_in_s);
-      printf("UnitVelocity_in_cm_per_s = %g \n", All.UnitVelocity_in_cm_per_s);
-      printf("UnitDensity_in_cgs = %g \n", All.UnitDensity_in_cgs);
-      printf("UnitEnergy_in_cgs = %g \n", All.UnitEnergy_in_cgs);
-      printf("\n");
+    else
+	All.G = All.GravityConstantInternal;
+    
+    All.UnitDensity_in_cgs = All.UnitMass_in_g / pow(All.UnitLength_in_cm, 3);
+    All.UnitPressure_in_cgs = All.UnitMass_in_g / All.UnitLength_in_cm / pow(All.UnitTime_in_s, 2);
+    All.UnitCoolingRate_in_cgs = All.UnitPressure_in_cgs / All.UnitTime_in_s;
+    All.UnitEnergy_in_cgs = All.UnitMass_in_g * pow(All.UnitLength_in_cm, 2) / pow(All.UnitTime_in_s, 2);
+    
+    /* convert some physical input parameters to internal units */
+    
+    All.Hubble = HUBBLE * All.UnitTime_in_s;
+    
+    if(ThisTask == 0){
+	printf("\nHubble (internal units) = %g\n", All.Hubble);
+	printf("G (internal units) = %g\n", All.G);
+	printf("UnitMass_in_g = %g \n", All.UnitMass_in_g);
+	printf("UnitTime_in_s = %g \n", All.UnitTime_in_s);
+	printf("UnitVelocity_in_cm_per_s = %g \n", All.UnitVelocity_in_cm_per_s);
+	printf("UnitDensity_in_cgs = %g \n", All.UnitDensity_in_cgs);
+	printf("UnitEnergy_in_cgs = %g \n", All.UnitEnergy_in_cgs);
+	printf("\n");
+    
+	fp = fopen("UnitDump.dat","w");
+	fprintf(fp,"Hubble %g\n", All.Hubble);
+        fprintf(fp,"G %g\n", All.G);
+        fprintf(fp,"UnitMass_in_g %g \n", All.UnitMass_in_g);
+	fprintf(fp,"UnitLength_in_cm %g \n", All.UnitLength_in_cm);
+        fprintf(fp,"UnitTime_in_s %g \n", All.UnitTime_in_s);
+        fprintf(fp,"UnitVelocity_in_cm_per_s %g \n", All.UnitVelocity_in_cm_per_s);
+        fprintf(fp,"UnitDensity_in_cgs %g \n", All.UnitDensity_in_cgs);
+        fprintf(fp,"UnitEnergy_in_cgs %g \n", All.UnitEnergy_in_cgs);
+	fclose(fp);
     }
-
-  meanweight = 4.0 / (1 + 3 * HYDROGEN_MASSFRAC);	/* note: we assume neutral gas here */
-
+    
+    meanweight = 4.0 / (1 + 3 * HYDROGEN_MASSFRAC);	/* note: we assume neutral gas here */
+    
 #ifdef ISOTHERM_EQS
-  All.MinEgySpec = 0;
+    All.MinEgySpec = 0;
 #else
-  All.MinEgySpec = 1 / meanweight * (1.0 / GAMMA_MINUS1) * (BOLTZMANN / PROTONMASS) * All.MinGasTemp;
-  All.MinEgySpec *= All.UnitMass_in_g / All.UnitEnergy_in_cgs;
+    All.MinEgySpec = 1 / meanweight * (1.0 / GAMMA_MINUS1) * (BOLTZMANN / PROTONMASS) * All.MinGasTemp;
+    All.MinEgySpec *= All.UnitMass_in_g / All.UnitEnergy_in_cgs;
 #endif
-
+    
 }
 
 
