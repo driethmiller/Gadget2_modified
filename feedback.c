@@ -6,77 +6,78 @@
 #include "allvars.h"
 #include "proto.h"
 
-void apply_feedback(int i){
-    double c_light, r, rj, percent_massloss, dmass, energy, energy_per_part, t_energy, k_energy;
-    double affected_radius, dUmass, dvel, affect_factor;
-    float frac_thermal, frac_kinetic, m0;
-    int j, k, count_local, *countlist, count_total, pcount;
-    //int method = 1;
+void BH_feedback(int Nacc){
+    singlPrintf("Applying feedback to particles.\n");
     
+    double epsilon = All.feedback_efficiency;
+    double rfeed = All.r_feedback;  /* particles inside this radius will be affected by feedback */
+    int Nfeed = 0;                  /* number of particles interior to rfeed on LOCAL processor */
+    int Nfeed_total = 0;            /* sum of Nfeed across ALL processors */
+    double r, mpart=0.;
+    int i;
     
-    c_light = C / All.UnitVelocity_in_cm_per_s;
-    r = sqrt(P[i].Pos[0]*P[i].Pos[0] + P[i].Pos[1]*P[i].Pos[1] + P[i].Pos[2]*P[i].Pos[2]);
-    
-    percent_massloss = 5.e-16;
-    frac_thermal = 0.3;
-    frac_kinetic = 1.0 - frac_thermal;
-    affected_radius = 25.0;
-    m0 = 1.638e-5;
-    
-    if (r <= 15.0 && P[i].Mass >= (0.001 * m0)){
-	printf("Beginning feedback on task %d, particle %d.\n",
-	       ThisTask,i);
-	dmass = percent_massloss * P[i].Mass;
-	P[i].Mass -= dmass;
-	
-	energy = dmass * c_light * c_light;
-	
-	/* On this processor, determine how many particles lie within affected_radius. */
-	for(j=0, j!=i, count_local=0; j<N_gas; j++){
-	    rj = sqrt(P[j].Pos[0]*P[j].Pos[0] + P[j].Pos[1]*P[j].Pos[1] + P[j].Pos[2]*P[j].Pos[2]);
-	    if (rj <= affected_radius) 
-		count_local++;
+    double c_light = C / (All.UnitLength_in_cm / All.UnitTime_in_s);
+
+    for (i=0; i<NumPart; i++){
+        r = sqrt(P[i].Pos[0]*P[i].Pos[0]
+                 + P[i].Pos[1]*P[i].Pos[1]
+                 + P[i].Pos[2]*P[i].Pos[2]);
+
+	if (r < rfeed && P[i].Type == 0){ 
+	    Nfeed++;
+	    mpart += P[i].Mass;
 	}
-	
-	/* add all tasks' count_local into count_total */
-	//countlist = malloc(NTask * sizeof(int) * NTask);
-	//MPI_Allgather(&count_local, 1, MPI_INT, countlist, 1, MPI_INT, MPI_COMM_WORLD);
-	//for (k=0, count_total=0; k<NTask; k++)
-	//	count_total += countlist[k];
-	//free(countlist);
-	//printf("Task %d, particle %d, count_total = %d.\n",ThisTask,i,count_total);
-	
-	count_total = count_local * NTask;
-	
-	/* divide available energy by number of affected particles. */
-	energy_per_part = energy / (float)count_total;
-	
-	/* apply desired faction of thermal vs kinetic energy transferred. */
-	t_energy = frac_thermal * energy_per_part;
-	k_energy = frac_kinetic * energy_per_part;
-	
-	for (j=0, pcount=0; j<N_gas; j++){
-	    rj = sqrt( pow(P[j].Pos[0] - P[i].Pos[0],2.) + 
-		       pow(P[j].Pos[1] - P[i].Pos[1],2.) + 
-		       pow(P[j].Pos[2] - P[i].Pos[2],2.) );
-	    
-	    if (rj <= affected_radius && j != i){
-		pcount++;
-		affect_factor = 1.0;// - (rj / affected_radius);
-		t_energy *= affect_factor;
-		k_energy *= affect_factor;
-		
-		/* bump the temperature of affected particles. */
-		dUmass = t_energy / P[j].Mass;
-		SphP[j].Entropy += GAMMA_MINUS1 * dUmass / pow(SphP[j].Density, GAMMA_MINUS1);
-		
-		/* kick the velocity of affected particles radially away from center. */
-		dvel = sqrt(2 * k_energy / P[j].Mass);
-		P[j].Vel[0] += dvel * P[j].Pos[0] / rj;
-		P[j].Vel[1] += dvel * P[j].Pos[1] / rj;
-		P[j].Vel[2] += dvel * P[j].Pos[2] / rj;
-	    }
-	}
-	printf("Task %d, particle %d bumped %d other particles.\n",ThisTask,i,pcount);
     }
+
+    mpart /= (double)Nfeed;  /* Mass should be identical for all gas particles, but take
+			average anyway. */
+
+    int *temp = malloc(NTask * sizeof(int));
+    MPI_Allgather(&Nfeed, 1, MPI_INT, temp, 1, MPI_INT, MPI_COMM_WORLD);
+    for (i=0; i<NTask; i++)
+	Nfeed_total += temp[i];
+    free(temp);
+
+    double Etot = Nacc * mpart * c_light*c_light * epsilon;
+
+    double f_kinetic = 0.0;
+    double f_thermal = 1.0 - f_kinetic;
+
+    double A = 105. * Nfeed / (64. * 3.14159) * pow(rfeed,-7./2.);
+
+    double E_part;
+    double vr;
+    for (i=0; i<NumPart; i++){
+        r = sqrt(P[i].Pos[0]*P[i].Pos[0]
+                 + P[i].Pos[1]*P[i].Pos[1]
+                 + P[i].Pos[2]*P[i].Pos[2]);
+
+        if (r < rfeed && P[i].Type == 0){
+	    /* Nfeed divides out!!! */
+	    E_part = Etot / Nfeed * A * sqrt(rfeed-r);
+	    double E_kin = E_part * f_kinetic;
+	    double E_therm = E_part * f_thermal;
+	    if (All.Time <= 5.0){
+		FILE *fp = fopen("E_of_r.dat","a");
+		fprintf(fp,"%le %le %d %le\n",r,E_kin,Nacc,Etot);
+		fclose(fp);
+	    }
+	    /* Kinetic feedback */
+	    vr = sqrt(2.0*E_kin/mpart);
+	    P[i].Vel[0] += vr * P[i].Pos[0] / r;
+	    P[i].Vel[1] += vr * P[i].Pos[1] / r;
+	    P[i].Vel[2] += vr * P[i].Pos[2] / r;
+
+	    /* Thermal feedback */
+	    double UmassDot = E_therm / P[i].Mass;
+	    double EntDot = GAMMA_MINUS1 * UmassDot / pow(SphP[i].Density,GAMMA_MINUS1);
+	    SphP[i].DtEntropy += EntDot;
+	}
+    }
+}
+
+
+double weight_feedback(double x){
+    double rfeed = All.r_feedback;
+    return exp( -( x/(x-rfeed) * x/(x-rfeed)) );
 }

@@ -148,6 +148,21 @@ void BH_accrete(){
     /* Force an update of the tree */
     All.NumForcesSinceLastDomainDecomp = 1 +
         All.TreeDomainUpdateFrequency * All.TotNumPart;
+
+    if (All.do_feedback == 1){
+
+	/* Collect the total number of accreted particles. */
+	int total_numacc = 0;
+	temp = malloc(NTask * sizeof(int));
+	MPI_Allgather(&numacc, 1, MPI_INT, temp, 1, MPI_INT, MPI_COMM_WORLD);
+	for(i=0; i<NTask; i++){
+	    total_numacc += temp[i];
+	}
+	if (total_numacc > 0)
+	    BH_feedback(total_numacc);
+
+    }
+
 }
 
 

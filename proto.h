@@ -213,6 +213,7 @@ void   terminate_processes(void);
 double timediff(double t0, double t1);
 double trapzd(double (*func)(double), double a, double b, int n);
 
+double weight_feedback(double x);
 #ifdef HAVE_HDF5
 void   write_header_attributes_in_hdf5(hid_t handle);
 #endif

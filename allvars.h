@@ -501,7 +501,6 @@ extern struct global_data_all_processes
     int num_cooling_elems;                     /* Number of elements in the cooling table. */
     int hold_particles_fixed;                  /* Hold particle positions fixed while cooling testis executed. */
     int num_statpot_elems;                     /* Numer of elements in static potential table */
-    int do_feedback;                           /* Execute an energy feedback mechanism. */
     int do_static_potential;                   /* Implement a static potential. */
     int SendText;                              /* Send text message to phone when finished. */
     int read_poly_params;                       /* Read in Cpoly and npoly */
@@ -515,6 +514,10 @@ extern struct global_data_all_processes
     double r_accretion;                        /* radius interior to which particles accrete
 						  onto black hole */
 
+    int do_feedback;
+    double r_feedback;                         /* radius interior to which particles are
+						  affected by BH feedback*/
+    double feedback_efficiency;                /* efficiency of BH mass to energy conversion */
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
 

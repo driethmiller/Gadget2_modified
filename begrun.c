@@ -658,6 +658,14 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.r_accretion;
       id[nt++] = DOUBLE;
 
+      strcpy(tag[nt], "r_feedback");  /* Riethmiller 10/3/12 */
+      addr[nt] = &All.r_feedback;
+      id[nt++] = DOUBLE;
+
+      strcpy(tag[nt], "feedback_efficiency");  /* Riethmiller 10/3/12 */
+      addr[nt] = &All.feedback_efficiency;
+      id[nt++] = DOUBLE;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");
