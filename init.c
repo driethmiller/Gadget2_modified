@@ -141,7 +141,9 @@ void init(void)
 
   ngb_treebuild();		/* will build tree */
 
+  singlPrintf("Setting up smoothing lengths.\n");
   setup_smoothinglengths();
+  singlPrintf("Finished setting up smoothing lengths.\n");
 
   TreeReconstructFlag = 1;
 

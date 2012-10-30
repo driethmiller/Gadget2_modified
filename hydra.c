@@ -532,7 +532,8 @@ void hydro_evaluate(int target, int mode)
 		  acc[1] -= hfc * dy;
 		  acc[2] -= hfc * dz;
 		  if (acc[0] != acc[0] || acc[1] != acc[1] || acc[2] != acc[2]){
-		      printf("Hydro acc is NaN!!\n");
+		      printf("Hydro acc is NaN!!  ThisTask = %d, PartID = %d\n",
+			     ThisTask,P[target].ID);
 		      killwithsegfault();
 		  }
 

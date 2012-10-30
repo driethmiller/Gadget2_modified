@@ -567,6 +567,11 @@ void density_evaluate(int target, int mode)
 
 		  divv -= fac * (dx * dvx + dy * dvy + dz * dvz);
 
+		  /*if (divv != divv){
+		      printf("density.c: divv != divv\n");
+		      killwithsegfault();
+		      }*/
+
 		  rotv[0] += fac * (dz * dvy - dy * dvz);
 		  rotv[1] += fac * (dx * dvz - dz * dvx);
 		  rotv[2] += fac * (dy * dvx - dx * dvy);

@@ -545,6 +545,8 @@ int get_timestep(int p,		/*!< particle index */
 	     "Task=%d Part-ID=%d dt=%g tibase=%g ti_step=%d ac=%g xyz=(%g|%g|%g) tree=(%g|%g%g)\n\n",
 	     ThisTask, (int) P[p].ID, dt, All.Timebase_interval, ti_step, ac,
 	     P[p].Pos[0], P[p].Pos[1], P[p].Pos[2], P[p].GravAccel[0], P[p].GravAccel[1], P[p].GravAccel[2]);
+      if (dt != dt)
+	  printf("It is likely that the gravitational softening length for this particle is bad.\n");
 #ifdef PMGRID
       printf("pm_force=(%g|%g|%g)\n", P[p].GravPM[0], P[p].GravPM[1], P[p].GravPM[2]);
 #endif

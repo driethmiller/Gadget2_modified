@@ -54,6 +54,8 @@ void move_particles(int time0, int time1)
 	    for(j = 0; j < 3; j++)
 		P[i].Pos[j] += P[i].Vel[j] * dt_drift;
 	}
+	
+
       if(P[i].Type == 0)
 	{
 #ifdef PMGRID
@@ -73,7 +75,12 @@ void move_particles(int time0, int time1)
 	  dt_entr = (time1 - (P[i].Ti_begstep + P[i].Ti_endstep) / 2) * All.Timebase_interval;
 
 	  SphP[i].Pressure = (SphP[i].Entropy + SphP[i].DtEntropy * dt_entr) * pow(SphP[i].Density, GAMMA);
+	  if (SphP[i].Pressure < 0.0){
+	      printf("predict.c: Pressure less than zero!\n");
+	      killwithsegfault();
+	  }
 	}
+
     }
 
   /* if domain-decomp and tree are not going to be reconstructed, update dynamically.  */

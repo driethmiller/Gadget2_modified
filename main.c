@@ -24,7 +24,7 @@ int main(int argc, char **argv)
 {
   double t0, t1;
   FILE *fpt, *fp1;
-  struct timeval tv, tv1, tv2;
+  struct timeval tv1, tv2;
   double time_spent;
 
   MPI_Init(&argc, &argv);
