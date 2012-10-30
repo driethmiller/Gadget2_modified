@@ -48,7 +48,7 @@ void read_CoolingTable(char *fname){
     double EPS = 1.0e-6 * All.num_cooling_elems;
     int finished = 0;
     
-    while (finished != 2){
+    while (finished != 2 && finished !=3){
 	for (i=0; i<All.num_cooling_elems; i++){
 	    if (i % 100 == 0) 
 		singlPrintf("Y(T): Finished %d of %d\n",i,All.num_cooling_elems);
@@ -180,27 +180,39 @@ void apply_CoolingTable(int i, double dt_entr){
 	double thisT = Umass * (All.UnitEnergy_in_cgs / All.UnitMass_in_g) *
 	    mu * (GAMMA_MINUS1) / kB;
 
-	double thisLambda = invertfunction_single(Log_tableL,Log_tableT,log10(thisT),nTable,0);
-	thisLambda = pow(10,thisLambda);
+	double nextT;
+	double thisLambda;
+	double thisY;
+	double tcool;
+	double dt_entr_cgs;
+	double arg;
+	if (thisT <= pow(10.,Log_tableT[0])){
+	    nextT = thisT;
+	}else{
 
-	/* Test: inverse cooling */
-	//thisLambda *= -1.0;
-
-	double thisY = invertfunction_single(tableY,Log_tableT,log10(thisT),nTable,0);
-
-	/* Now we have thisT, thisLambda, and thisY */
-
-	double tcool = kB * mu_e * mu_H * thisT / (GAMMA_MINUS1 * rho * mu * thisLambda);
-
-	double dt_entr_cgs = dt_entr * All.UnitTime_in_s;
-
-	double arg = thisY + (thisT / Tref) * (Lref / thisLambda) * (dt_entr_cgs / tcool);
-	double nextT = invertfunction_single(Log_tableT,tableY,arg,nTable,0);
-	nextT = pow(10,nextT);
+	    thisLambda = invertfunction_single(Log_tableL,Log_tableT,log10(thisT),
+						      nTable,0);
+	    thisLambda = pow(10,thisLambda);
+	    
+	    /* Test: inverse cooling */
+	    //thisLambda *= -1.0;
+	    
+	    thisY = invertfunction_single(tableY,Log_tableT,log10(thisT),nTable,0);
+	    
+	    /* Now we have thisT, thisLambda, and thisY */
+	    
+	    tcool = kB * mu_e * mu_H * thisT / (GAMMA_MINUS1 * rho * mu * thisLambda);
+	    
+	    dt_entr_cgs = dt_entr * All.UnitTime_in_s;
+	    
+	    arg = thisY + (thisT / Tref) * (Lref / thisLambda) * (dt_entr_cgs / tcool);
+	    nextT = invertfunction_single(Log_tableT,tableY,arg,nTable,0);
+	    nextT = pow(10,nextT);
+	}
 
 	/* for Tdot, we really do want dt_entr in Gadget units. */
 	double Tdot = (nextT - thisT)/dt_entr;
-
+	
 	if (i == 0){
             fp = fopen("coolcheck.dat","a");
             fprintf(fp,"%le %le %le %le %le\n",thisT,nextT,tcool,dt_entr,SphP[i].Density);
