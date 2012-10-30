@@ -97,8 +97,8 @@ MPICHLIB =  -lmpich
 #SYSTYPE="OpteronMPA"
 #SYSTYPE="OPA-Cluster32"
 #SYSTYPE="OPA-Cluster64"
-#SYSTYPE="COMA"
-SYSTYPE="WORMHOLE"
+SYSTYPE="COMA"
+#SYSTYPE="WORMHOLE"
 #SYSTYPE="OSC"
 
 #--------------------------------------- Adjust settings for target computer
@@ -291,7 +291,7 @@ $(OBJS): $(INCL)
 
 
 clean:
-	rm -f $(OBJS) $(EXEC)
+	rm -f $(OBJS) $(EXEC) *~
 
 
 #-----------------------------------------------------------------------
