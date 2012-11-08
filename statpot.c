@@ -60,7 +60,7 @@ void read_statpot_table(char *fname){
 
 void static_potential(){
     int i;
-    double r, Ftot, Fx, Fy, Fz, err;
+    double r, Ftot, Fx, Fy, Fz, err, rs=1.0;
     if (ThisTask ==0) printf("Applying static potential to gas particles.\n");
 
     for(i = 0; i < N_gas; i++){ 
@@ -71,12 +71,13 @@ void static_potential(){
 	/* complain if we're outside the interpolation table. */
 	//if (r > statpot[All.num_statpot_elems-1].dm_r) killwithsegfault();
 
-	/* mode=2, return acceleration */
-	Ftot = interpolate_statpot(r, 2);
-
-	if (All.grow_BH > 0 && P[i].ID == All.BH_index){
+	if (r == 0.){
 	    Fx = Fy = Fz = 0.0;
 	}else{
+	    /* mode=2, return acceleration */
+	    //Ftot = interpolate_statpot(r, 2);
+	    Ftot = 4. * 3.14159 * rs*rs*rs * All.DMrhonorm * All.G / r*r * 
+		(r/(rs+r) - log((r+rs)/rs));
 	    Fx = Ftot * P[i].Pos[0] / r;
 	    Fy = Ftot * P[i].Pos[1] / r;
 	    Fz = Ftot * P[i].Pos[2] / r;
