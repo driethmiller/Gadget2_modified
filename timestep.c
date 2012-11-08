@@ -239,8 +239,11 @@ void advance_and_find_timesteps(void)
 #ifdef SYNCHRONIZATION
 	  if(ti_step > (P[i].Ti_endstep - P[i].Ti_begstep))	/* timestep wants to increase */
 	    {
-	      if(((TIMEBASE - P[i].Ti_endstep) % ti_step) > 0)
-		ti_step = P[i].Ti_endstep - P[i].Ti_begstep;	/* leave at old step */
+		//if(((TIMEBASE - P[i].Ti_endstep) % ti_step) > 0)
+		//ti_step = P[i].Ti_endstep - P[i].Ti_begstep;	/* leave at old step */
+		while(((TIMEBASE - P[i].Ti_endstep) % ti_step) > 0)
+		    ti_step =  ti_step/2;
+		
 	    }
 #endif
 #endif /* end of FLEXSTEPS */
@@ -355,8 +358,10 @@ void advance_and_find_timesteps(void)
       if(ti_step > (All.PM_Ti_endstep - All.PM_Ti_begstep))	/* PM-timestep wants to increase */
 	{
 	  /* we only increase if an integer number of steps will bring us to the end */
-	  if(((TIMEBASE - All.PM_Ti_endstep) % ti_step) > 0)
-	    ti_step = All.PM_Ti_endstep - All.PM_Ti_begstep;	/* leave at old step */
+	  //if(((TIMEBASE - All.PM_Ti_endstep) % ti_step) > 0)
+	    // ti_step = All.PM_Ti_endstep - All.PM_Ti_begstep;	/* leave at old step */
+	    while(((TIMEBASE - P[i].Ti_endstep) % ti_step) > 0)
+		ti_step =  ti_step/2;
 	}
 
       if(All.Ti_Current == TIMEBASE)	/* we here finish the last timestep. */
