@@ -1031,7 +1031,10 @@ void domain_topsplit_local(int node, peanokey startkey)
       for(i = 0; i < 8; i++)
 	{
 	  sub = TopNodes[node].Daughter + i;
-	  if(TopNodes[sub].Count > All.TotNumPart / (TOPNODEFACTOR * NTask * NTask))
+	  /* This used to be TOPNODEFACTOR * NTask * NTask, but under advice
+	     from Gadget2 user list, performance on larger number of procs
+	     improves with smaller denominator. */
+	  if(TopNodes[sub].Count > All.TotNumPart / (TOPNODEFACTOR * NTask))
 	    domain_topsplit_local(sub, TopNodes[sub].StartKey);
 	}
     }
