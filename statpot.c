@@ -11,8 +11,12 @@ void read_statpot_table(char *fname){
     int i, num;
     double err;
 
-    fp = fopen(fname,"r");
-    singlPrintf("Reading static potential table.\n");
+    if ((fp = fopen(fname,"r"))){
+	singlPrintf("Reading static potential table.\n");
+    }else{
+	singlPrintf("Error, can't find file %s!\n",fname);
+	killwithsegfault();
+    }
     fscanf(fp,"%d",&All.num_statpot_elems);
     fscanf(fp,"%f",&All.DMrhonorm);
     num = All.num_statpot_elems;
@@ -69,14 +73,17 @@ void static_potential(){
 		 P[i].Pos[2] * P[i].Pos[2]);
     
 	/* complain if we're outside the interpolation table. */
-	//if (r > statpot[All.num_statpot_elems-1].dm_r) killwithsegfault();
+	if (r > 20. * statpot_r[All.num_statpot_elems-1]){
+	    singlPrintf("Particle outside expected volume, removing.\n");
+	    P[i].Type = -1;
+	}
 
 	if (r == 0.){
 	    Fx = Fy = Fz = 0.0;
 	}else{
 	    /* mode=2, return acceleration */
 	    //Ftot = interpolate_statpot(r, 2);
-	    Ftot = 4. * 3.14159 * rs*rs*rs * All.DMrhonorm * All.G / r*r * 
+	    Ftot = 4. * 3.14159 * rs*rs*rs * All.DMrhonorm * All.G / (r*r) * 
 		(r/(rs+r) - log((r+rs)/rs));
 	    Fx = Ftot * P[i].Pos[0] / r;
 	    Fy = Ftot * P[i].Pos[1] / r;
@@ -89,6 +96,25 @@ void static_potential(){
 	    P[i].GravAccel[2] += Fz; 
 	} 
     }
+    int acc_counter=0;
+    int glob_acc_counter=0;
+    for (i=0; i<NumPart; i++)
+        if (P[i].Type < 0)
+            acc_counter++;
+    int *temp_int = malloc(NTask * sizeof(int));
+    MPI_Allgather(&acc_counter, 1, MPI_INT, temp_int, 1, MPI_INT, MPI_COMM_WORLD);
+    for (i=0; i<NTask; i++)
+        glob_acc_counter += temp_int[i];
+    free(temp_int);
+
+    if (glob_acc_counter > 0){
+        singlPrintf("Expect to remove %d particles beyond statpot limits.\n",glob_acc_counter);
+        int nacc = accrete_tagged_particles();
+        singlPrintf("Removed %d particles beyond statpot limits.\n",nacc);
+    }else
+        singlPrintf("All particles within statpot limits.\n");
+
+    
 }
 
 
