@@ -366,9 +366,8 @@ void hydro_evaluate(int target, int mode)
 #ifndef NOVISCOSITYLIMITER
   double dt;
 #endif
-
-  if(mode == 0)
-    {
+  
+  if(mode == 0){
       pos = P[target].Pos;
       vel = SphP[target].VelPred;
       h_i = SphP[target].Hsml;
@@ -379,11 +378,10 @@ void hydro_evaluate(int target, int mode)
       timestep = P[target].Ti_endstep - P[target].Ti_begstep;
       soundspeed_i = sqrt(GAMMA * pressure / rho);
       f1 = fabs(SphP[target].DivVel) /
-	(fabs(SphP[target].DivVel) + SphP[target].CurlVel +
-	 0.0001 * soundspeed_i / SphP[target].Hsml / fac_mu);
-    }
-  else
-    {
+	  (fabs(SphP[target].DivVel) + SphP[target].CurlVel +
+	   0.0001 * soundspeed_i / SphP[target].Hsml / fac_mu);
+  }
+  else{
       pos = HydroDataGet[target].Pos;
       vel = HydroDataGet[target].Vel;
       h_i = HydroDataGet[target].Hsml;
@@ -394,157 +392,155 @@ void hydro_evaluate(int target, int mode)
       timestep = HydroDataGet[target].Timestep;
       soundspeed_i = sqrt(GAMMA * pressure / rho);
       f1 = HydroDataGet[target].F1;
-    }
-
-
+  }
+  
+  
   /* initialize variables before SPH loop is started */
   acc[0] = acc[1] = acc[2] = dtEntropy = 0;
   maxSignalVel = 0;
 
   p_over_rho2_i = pressure / (rho * rho) * dhsmlDensityFactor;
   h_i2 = h_i * h_i;
-
+  
   /* Now start the actual SPH computation for this particle */
   startnode = All.MaxPart;
-  do
-    {
+  do{
       numngb = ngb_treefind_pairs(&pos[0], h_i, &startnode);
-
-      for(n = 0; n < numngb; n++)
-	{
+      
+      for(n = 0; n < numngb; n++){
 	  j = Ngblist[n];
-
-	  dx = pos[0] - P[j].Pos[0];
-	  dy = pos[1] - P[j].Pos[1];
-	  dz = pos[2] - P[j].Pos[2];
-
+	  if ( (SphP[j].Hsml > 1.e-100) && 
+	       (SphP[j].Pressure > 1.e-100) &&
+	       (SphP[j].Density > 1.e-100) ){
+	      dx = pos[0] - P[j].Pos[0];
+	      dy = pos[1] - P[j].Pos[1];
+	      dz = pos[2] - P[j].Pos[2];
+	      
 #ifdef PERIODIC			/*  find the closest image in the given box size  */
-	  if(dx > boxHalf_X)
-	    dx -= boxSize_X;
-	  if(dx < -boxHalf_X)
-	    dx += boxSize_X;
-	  if(dy > boxHalf_Y)
-	    dy -= boxSize_Y;
-	  if(dy < -boxHalf_Y)
-	    dy += boxSize_Y;
-	  if(dz > boxHalf_Z)
-	    dz -= boxSize_Z;
-	  if(dz < -boxHalf_Z)
-	    dz += boxSize_Z;
+	      if(dx > boxHalf_X)
+		  dx -= boxSize_X;
+	      if(dx < -boxHalf_X)
+		  dx += boxSize_X;
+	      if(dy > boxHalf_Y)
+		  dy -= boxSize_Y;
+	      if(dy < -boxHalf_Y)
+		  dy += boxSize_Y;
+	      if(dz > boxHalf_Z)
+		  dz -= boxSize_Z;
+	      if(dz < -boxHalf_Z)
+		  dz += boxSize_Z;
 #endif
-	  r2 = dx * dx + dy * dy + dz * dz;
-	  h_j = SphP[j].Hsml;
-	  if(r2 < h_i2 || r2 < h_j * h_j)
-	    {
-	      r = sqrt(r2);
-	      if(r > 0)
-		{
-		  p_over_rho2_j = SphP[j].Pressure / (SphP[j].Density * SphP[j].Density);
-		  soundspeed_j = sqrt(GAMMA * p_over_rho2_j * SphP[j].Density);
-		  dvx = vel[0] - SphP[j].VelPred[0];
-		  dvy = vel[1] - SphP[j].VelPred[1];
-		  dvz = vel[2] - SphP[j].VelPred[2];
-		  vdotr = dx * dvx + dy * dvy + dz * dvz;
-
-		  if(All.ComovingIntegrationOn)
-		    vdotr2 = vdotr + hubble_a2 * r2;
-		  else
-		    vdotr2 = vdotr;
-
-		  if(r2 < h_i2)
-		    {
-		      hinv = 1.0 / h_i;
-#ifndef  TWODIMS
-		      hinv4 = hinv * hinv * hinv * hinv;
-#else
-		      hinv4 = hinv * hinv * hinv / boxSize_Z;
-#endif
-		      u = r * hinv;
-		      if(u < 0.5)
-			dwk_i = hinv4 * u * (KERNEL_COEFF_3 * u - KERNEL_COEFF_4);
+	      r2 = dx * dx + dy * dy + dz * dz;
+	      h_j = SphP[j].Hsml;
+	      if(r2 < h_i2 || r2 < h_j * h_j){
+		  r = sqrt(r2);
+		  if(r > 0){
+		      p_over_rho2_j = SphP[j].Pressure / (SphP[j].Density * SphP[j].Density);
+		      soundspeed_j = sqrt(GAMMA * p_over_rho2_j * SphP[j].Density);
+		      dvx = vel[0] - SphP[j].VelPred[0];
+		      dvy = vel[1] - SphP[j].VelPred[1];
+		      dvz = vel[2] - SphP[j].VelPred[2];
+		      vdotr = dx * dvx + dy * dvy + dz * dvz;
+		      
+		      if(All.ComovingIntegrationOn)
+			  vdotr2 = vdotr + hubble_a2 * r2;
 		      else
-			dwk_i = hinv4 * KERNEL_COEFF_6 * (1.0 - u) * (1.0 - u);
-		    }
-		  else
-		    {
-		      dwk_i = 0;
-		    }
-
-		  if(r2 < h_j * h_j)
-		    {
-		      hinv = 1.0 / h_j;
+			  vdotr2 = vdotr;
+		      
+		      if(r2 < h_i2){
+			  hinv = 1.0 / h_i;
 #ifndef  TWODIMS
-		      hinv4 = hinv * hinv * hinv * hinv;
+			  hinv4 = hinv * hinv * hinv * hinv;
 #else
-		      hinv4 = hinv * hinv * hinv / boxSize_Z;
+			  hinv4 = hinv * hinv * hinv / boxSize_Z;
 #endif
-		      u = r * hinv;
-		      if(u < 0.5)
-			dwk_j = hinv4 * u * (KERNEL_COEFF_3 * u - KERNEL_COEFF_4);
-		      else
-			dwk_j = hinv4 * KERNEL_COEFF_6 * (1.0 - u) * (1.0 - u);
-		    }
-		  else
-		    {
-		      dwk_j = 0;
-		    }
-
-		  if(soundspeed_i + soundspeed_j > maxSignalVel)
-		    maxSignalVel = soundspeed_i + soundspeed_j;
-
-		  if(vdotr2 < 0)	/* ... artificial viscosity */
-		    {
-		      mu_ij = fac_mu * vdotr2 / r;	/* note: this is negative! */
-
-                      vsig = soundspeed_i + soundspeed_j - 3 * mu_ij;
-
-		      if(vsig > maxSignalVel)
-			maxSignalVel = vsig;
-
-		      rho_ij = 0.5 * (rho + SphP[j].Density);
-		      f2 =
-			fabs(SphP[j].DivVel) / (fabs(SphP[j].DivVel) + SphP[j].CurlVel +
-						0.0001 * soundspeed_j / fac_mu / SphP[j].Hsml);
-
-		      visc = 0.25 * All.ArtBulkViscConst * vsig * (-mu_ij) / rho_ij * (f1 + f2);
-
-		      /* .... end artificial viscosity evaluation */
+			  u = r * hinv;
+			  if(u < 0.5)
+			      dwk_i = hinv4 * u * (KERNEL_COEFF_3 * u - KERNEL_COEFF_4);
+			  else
+			      dwk_i = hinv4 * KERNEL_COEFF_6 * (1.0 - u) * (1.0 - u);
+		      }
+		      else{
+			  dwk_i = 0;
+		      }
+		      
+		      if(r2 < h_j * h_j){
+			  hinv = 1.0 / h_j;
+#ifndef  TWODIMS
+			  hinv4 = hinv * hinv * hinv * hinv;
+#else
+			  hinv4 = hinv * hinv * hinv / boxSize_Z;
+#endif
+			  u = r * hinv;
+			  if(u < 0.5)
+			      dwk_j = hinv4 * u * (KERNEL_COEFF_3 * u - KERNEL_COEFF_4);
+			  else
+			      dwk_j = hinv4 * KERNEL_COEFF_6 * (1.0 - u) * (1.0 - u);
+		      }
+		      else{
+			  dwk_j = 0;
+		      }
+		      
+		      if(soundspeed_i + soundspeed_j > maxSignalVel)
+			  maxSignalVel = soundspeed_i + soundspeed_j;
+		      
+		      if(vdotr2 < 0)	/* ... artificial viscosity */
+			  {
+			      mu_ij = fac_mu * vdotr2 / r;	/* note: this is negative! */
+			      
+			      vsig = soundspeed_i + soundspeed_j - 3 * mu_ij;
+			      
+			      if(vsig > maxSignalVel)
+				  maxSignalVel = vsig;
+			      
+			      rho_ij = 0.5 * (rho + SphP[j].Density);
+			      f2 =
+				  fabs(SphP[j].DivVel) / (fabs(SphP[j].DivVel) + SphP[j].CurlVel +
+							  0.0001 * soundspeed_j / fac_mu / SphP[j].Hsml);
+			      
+			      visc = 0.25 * All.ArtBulkViscConst * vsig * (-mu_ij) / rho_ij * (f1 + f2);
+			      
+			      /* .... end artificial viscosity evaluation */
 #ifndef NOVISCOSITYLIMITER
-		      /* make sure that viscous acceleration is not too large */
-		      dt = imax(timestep, (P[j].Ti_endstep - P[j].Ti_begstep)) * All.Timebase_interval;
-		      if(dt > 0 && (dwk_i + dwk_j) < 0)
-			{
-			  visc = dmin(visc, 0.5 * fac_vsic_fix * vdotr2 /
-				      (0.5 * (mass + P[j].Mass) * (dwk_i + dwk_j) * r * dt));
-			}
+			      /* make sure that viscous acceleration is not too large */
+			      dt = imax(timestep, (P[j].Ti_endstep - P[j].Ti_begstep)) * All.Timebase_interval;
+			      if(dt > 0 && (dwk_i + dwk_j) < 0){
+				  visc = dmin(visc, 0.5 * fac_vsic_fix * vdotr2 /
+					      (0.5 * (mass + P[j].Mass) * (dwk_i + dwk_j) * r * dt));
+			      }
 #endif
-		    }
-		  else
-		    visc = 0;
-
-		  p_over_rho2_j *= SphP[j].DhsmlDensityFactor;
-
-		  hfc_visc = 0.5 * P[j].Mass * visc * (dwk_i + dwk_j) / r;
-
-		  hfc = hfc_visc + P[j].Mass * (p_over_rho2_i * dwk_i + p_over_rho2_j * dwk_j) / r;
-
-		  acc[0] -= hfc * dx;
-		  acc[1] -= hfc * dy;
-		  acc[2] -= hfc * dz;
-		  if (acc[0] != acc[0] || acc[1] != acc[1] || acc[2] != acc[2]){
-		      printf("Hydro acc is NaN!!  ThisTask = %d, PartID = %d\n",
-			     ThisTask,P[target].ID);
-		      killwithsegfault();
+			  }
+		      else
+			  visc = 0;
+		      
+		      p_over_rho2_j *= SphP[j].DhsmlDensityFactor;
+		      
+		      hfc_visc = 0.5 * P[j].Mass * visc * (dwk_i + dwk_j) / r;
+		      
+		      hfc = hfc_visc + P[j].Mass * (p_over_rho2_i * dwk_i + p_over_rho2_j * dwk_j) / r;
+		      
+		      acc[0] -= hfc * dx;
+		      acc[1] -= hfc * dy;
+		      acc[2] -= hfc * dz;
+		      if (acc[0] != acc[0] || acc[1] != acc[1] || acc[2] != acc[2]){
+			  printf("Hydro acc is NaN!!  ThisTask = %d, PartID = %d\n",
+				 ThisTask,P[target].ID);
+			  dump_on_error(target,1,1);
+			  dump_on_error(j,0,0);
+			  killwithsegfault();
+		      }
+		      
+		      if(All.hold_particles_fixed != 1) 
+			  dtEntropy += 0.5 * hfc_visc * vdotr2;
 		  }
-
-		  if(All.hold_particles_fixed != 1) 
-		      dtEntropy += 0.5 * hfc_visc * vdotr2;
-		}
-	    }
-	}
-    }
+	      }
+	  }else
+	      printf("Bad pressure in hydro calc, excluding P[%d].ID = %u\n",
+		     j,P[j].ID);
+      }
+  }
   while(startnode >= 0);
-
+  
   /* Now collect the result at the right place */
   if(mode == 0)
     {

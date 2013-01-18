@@ -37,7 +37,7 @@ int main(int argc, char **argv)
 	  system("rm timer.dat");
 	  fclose(fp1);
       }
-      printf("Starting timer./n");
+      printf("Starting timer.\n");
       if (ThisTask == 0) gettimeofday(&tv1, NULL);
       system("echo 'Gadget run complete.' >> timer.dat");
       system("date >> timer.dat");
