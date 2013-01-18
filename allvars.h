@@ -520,6 +520,8 @@ extern struct global_data_all_processes
     double feedback_efficiency;                /* efficiency of BH mass to energy conversion */
     int grow_BH;                               /* place a seed black hole at center */
     long BH_index;                             /* Particle ID of black hole */
+    double MBH0;                               /* Initial mass of black hole, IN SOLAR MASSES!!! */
+    int do_thermal_feed;                       /* Do thermal feedback from black hole. */
 }
  All;                                          /*!< a container variable for global variables that are equal on all processors */
 

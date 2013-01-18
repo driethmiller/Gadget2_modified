@@ -670,6 +670,14 @@ void read_parameter_file(char *fname)
       addr[nt] = &All.grow_BH;
       id[nt++] = INT;
 
+      strcpy(tag[nt], "MBH0");  /* Riethmiller 11/14/12 */
+      addr[nt] = &All.MBH0;
+      id[nt++] = DOUBLE;
+
+      strcpy(tag[nt], "do_thermal_feed");  /* Riethmiller 12/5/12 */
+      addr[nt] = &All.do_thermal_feed;
+      id[nt++] = INT;
+
       if((fd = fopen(fname, "r")))
 	{
 	  sprintf(buf, "%s%s", fname, "-usedvalues");
