@@ -35,8 +35,9 @@ void run(void)
 
       /* If we're using a central black hole, create / find / recenter it. */
       if (All.grow_BH > 0){
-	  if (RestartFlag > 0){
+	  if (RestartFlag > 0 && All.NumCurrentTiStep == 0){
 	      find_restarted_BH();
+	      center_BH();
 	  }else{
 	      if (All.Time == 0.0 && All.NumCurrentTiStep == 0){
 		  create_BH();

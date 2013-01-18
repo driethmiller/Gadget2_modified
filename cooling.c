@@ -48,7 +48,7 @@ void read_CoolingTable(char *fname){
     double EPS = 1.0e-6 * All.num_cooling_elems;
     int finished = 0;
     
-    while (finished != 2 && finished !=3){
+    while (finished != 1 && finished !=2){
 	for (i=0; i<All.num_cooling_elems; i++){
 	    if (i % 100 == 0) 
 		singlPrintf("Y(T): Finished %d of %d\n",i,All.num_cooling_elems);
@@ -65,7 +65,7 @@ void read_CoolingTable(char *fname){
 	   (We know Y(T) is supposed to be monotonic.) */
 	finished = is_mono(integral,All.num_cooling_elems);
 
-	if (finished != 2 && finished != 3){
+	if (finished != 1 && finished != 2){
 	    if (counter > 5){
 		/* If we have to go through this process more than five times, it
 		   means we've made a non-optimal choice for EPS, or else something
@@ -89,7 +89,7 @@ void read_CoolingTable(char *fname){
 	fprintf(fp1,"%e\n",Tref);
 	fprintf(fp1,"%e\n",lambda_Tref);
 	for (i=0; i<All.num_cooling_elems; i++)
-	    fprintf(fp1,"%e  %e  %e  %e %e\n",
+	    fprintf(fp1,"%le  %le  %le  %le %le\n",
 		    SD_cooltable[i].T,
 		    SD_cooltable[i].dT,
 		    SD_cooltable[i].lambda,

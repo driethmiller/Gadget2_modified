@@ -160,7 +160,7 @@ void BH_accrete(){
 	}
 	if (total_numacc > 0)
 	    BH_feedback(total_numacc);
-
+	free(temp);
     }
 
 }
