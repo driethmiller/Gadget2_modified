@@ -103,8 +103,8 @@ void compute_accelerations(int mode)
 
 
   /* Set the velocities and accelerations of accreted particles to zero */
+  int i;
   if (All.do_accretion == 1){
-      int i;
       for (i=0; i<NumPart; i++)
 	  if (P[i].Type == 5){
 	      P[i].Vel[0] = 0;
@@ -120,10 +120,39 @@ void compute_accelerations(int mode)
 	      P[i].OldAcc = 0;
 	  }
   }
-  
+  double ax, ay, az, a, amax=0, a_ave=0;
+  for (i=0; i<N_gas; i++){
+      ax = SphP[i].HydroAccel[0] + P[i].GravAccel[0] + P[i].GravPM[0];
+      ay = SphP[i].HydroAccel[1] + P[i].GravAccel[1] + P[i].GravPM[1];
+      az = SphP[i].HydroAccel[2] + P[i].GravAccel[2] + P[i].GravPM[2];
+      a = sqrt(ax*ax + ay*ay + az*az);
+      if (a > amax) amax=a;
+      a_ave += a / N_gas;
+  }
+  double *temp = malloc(NTask * sizeof(double));
+  MPI_Allgather(&a_ave, 1, MPI_DOUBLE, temp, 1, MPI_DOUBLE, MPI_COMM_WORLD);
+  double a_ave_tot = 0;
+  for (i=0; i<NTask; i++)
+      a_ave_tot += temp[i]/NTask;
+
+  for (i=0; i<NTask; i++) temp[i]=0.0;
+
+  MPI_Allgather(&amax, 1, MPI_DOUBLE, temp, 1, MPI_DOUBLE, MPI_COMM_WORLD);
+  double amaxtot = temp[0];
+  for (i=0; i<NTask; i++)
+      if (temp[i] > amaxtot)
+	  amaxtot = temp[i];
+
+  free(temp);
+	      
+
   if(ThisTask == 0)
     {
       printf("force computation done.\n");
+      printf("Max acc: %le   Ave acc: %le\n",amaxtot,a_ave_tot);
       fflush(stdout);
     }
 }
+
+
+
