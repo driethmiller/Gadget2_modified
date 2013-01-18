@@ -10,7 +10,7 @@
 #include <hdf5.h>
 #endif
 
-double   accrete_nearest_particle(int BHproc, double growth_limit);
+int    accrete_tagged_particles();
 void   advance_and_find_timesteps(void);
 void   allocate_commbuffers(void);
 void   allocate_memory(void);
