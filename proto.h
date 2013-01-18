@@ -59,6 +59,7 @@ void   domain_topsplit(int node, peanokey startkey);
 void   domain_topsplit_local(int node, peanokey startkey);
 
 double drift_integ(double a, void *param);
+void   dump_on_error(int i, int title, int mode);
 void   dump_particles(void);
 void   empty_read_buffer(enum iofields blocknr, int offset, int pc, int type);
 void   endrun(int);

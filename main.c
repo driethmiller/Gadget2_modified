@@ -32,6 +32,12 @@ int main(int argc, char **argv)
   MPI_Comm_size(MPI_COMM_WORLD, &NTask);
 
   if (ThisTask == 0){
+      if ((fp1 = fopen("error_dump.dat","r"))){
+          printf("  Erasing error_dump.dat.\n");
+          system("rm error_dump.dat");
+          fclose(fp1);
+      }
+
       if ((fp1 = fopen("timer.dat","r"))){
 	  printf("  Erasing timer.dat.\n");
 	  system("rm timer.dat");

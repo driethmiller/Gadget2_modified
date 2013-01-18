@@ -10,29 +10,6 @@
 #include <math.h>
 #include <time.h>
 
-static int singl_auto_flush;
-
-int singlAutoflush(int new){
-    int ret = singl_auto_flush;
-    singl_auto_flush = new;
-    return ret;
-}
-
-int singlPrintf(const char *fmt, ...){
-    va_list ap;
-    int ret;
-
-    if(ThisTask != 0 )
-        return 0;
-    va_start(ap, fmt);
-    ret = vfprintf(stdout, fmt, ap);
-    va_end(ap);
-    if( singl_auto_flush )
-        fflush(stdout);
-    return ret;
-}
-
-
 /* Take y(x) tabulated on a grid of x values and return x(y) tabulated on a
    grid of y values. Uses a simple linear interpolation. This can also be used
    as a utility for interpolation alone.

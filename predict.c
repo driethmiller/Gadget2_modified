@@ -75,8 +75,11 @@ void move_particles(int time0, int time1)
 	  dt_entr = (time1 - (P[i].Ti_begstep + P[i].Ti_endstep) / 2) * All.Timebase_interval;
 
 	  SphP[i].Pressure = (SphP[i].Entropy + SphP[i].DtEntropy * dt_entr) * pow(SphP[i].Density, GAMMA);
-	  if (SphP[i].Pressure < 0.0){
-	      printf("predict.c: Pressure less than zero!\n");
+
+
+	  if ( (SphP[i].Pressure < 1.e-100) || (SphP[i].Pressure != SphP[i].Pressure) ){
+	      printf("predict.c: SphP[%d].Pressure = %le!\n",i,SphP[i].Pressure);
+	      dump_on_error(i,1,1);
 	      killwithsegfault();
 	  }
 	}
